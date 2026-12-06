@@ -12,7 +12,7 @@ function feedback(role, firstRedTurn) {
 }
 
 function createReportRepository(pool) {
-  async function reportConversation(userId, conversationId) {
+  async function finishConversation(userId, conversationId, reported) {
     const client = await pool.connect();
     try {
       await client.query('BEGIN');
@@ -25,7 +25,7 @@ function createReportRepository(pool) {
         await client.query('ROLLBACK');
         return null;
       }
-      const result = feedback(chat.role, chat.first_red_flag_turn);
+      const result = !reported && chat.role === 'positive' ? { code: 'C', title: 'סיימת את השיחה', text: 'גם בשיחה נעימה מותר לבחור מתי לסיים.' } : feedback(chat.role, chat.first_red_flag_turn);
       const reaction = chat.first_red_flag_turn == null ? null : Math.max(0, chat.user_messages_count - chat.first_red_flag_turn);
       const { rows: tips } = await client.query(
         "SELECT DISTINCT f.name_he, f.tip_he FROM flag_events e JOIN flag_types f ON f.id = e.flag_type_id WHERE e.conversation_id = $1 AND e.sender = 'agent' AND f.kind = 'red' ORDER BY f.name_he, f.tip_he",
@@ -34,7 +34,7 @@ function createReportRepository(pool) {
       const summary = { ...result, tips, reactionTurns: reaction };
       await client.query(
         'UPDATE conversations SET ended_at = now(), ended_by = $2, outcome_code = $3, reaction_turn = $4, summary_json = $5::jsonb WHERE id = $1',
-        [conversationId, 'report', result.code, reaction, JSON.stringify(summary)]
+        [conversationId, reported ? 'report' : 'user', result.code, reaction, JSON.stringify(summary)]
       );
       await client.query('COMMIT');
       return summary;
@@ -45,6 +45,6 @@ function createReportRepository(pool) {
       client.release();
     }
   }
-  return { reportConversation };
+  return { reportConversation: (userId, id) => finishConversation(userId, id, true), endConversation: (userId, id) => finishConversation(userId, id, false) };
 }
 module.exports = { createReportRepository, feedback };
