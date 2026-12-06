@@ -8,13 +8,13 @@ const { createEngine } = require('./engine');
 const uuid = value => typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
 const topic = value => typeof value === 'string' && /^[a-z_]{1,20}$/.test(value);
 
-function createChatRouter({ pool, claude, contentCatalog, authenticate }) {
+function createChatRouter({ pool, openai, contentCatalog, authenticate }) {
   if (typeof authenticate !== 'function') throw new Error('Verified authentication middleware required');
   const router = express.Router();
   const rooms = createRoomRepository(pool);
   const conversations = createConversationRepository(pool);
   const reports = createReportRepository(pool);
-  const engine = createEngine({ pool, claude, contentCatalog });
+  const engine = createEngine({ pool, openai, contentCatalog });
   const wrap = fn => (req,res,next) => Promise.resolve().then(()=>fn(req,res)).catch(next);
   const invalid = res => res.status(400).json({error:'invalid_input'});
   const respond = (res,value,status=200) => value == null ? res.status(404).json({error:'not_found_or_closed'}) : res.status(status).json(value);
