@@ -1,6 +1,7 @@
 const { createFlagRepository } = require('./flags');
 const { preCheck, postCheck } = require('./supervisor');
 const { inspectMessage } = require('./safety');
+const { classifyInterest } = require('./context');
 
 function createEngine({ pool, claude, contentCatalog }) {
   async function sendMessage(userId, conversationId, message) {
@@ -27,8 +28,9 @@ function createEngine({ pool, claude, contentCatalog }) {
       let agentFlags = [];
       if (decision.action === 'reply') {
         const agent = {topic:chat.topic,role:chat.role};
-        const candidates = await contentCatalog.getCandidates({agent,intent:decision.intent,level:decision.level});
-        const reply = await claude.chooseReply({agent,intent:decision.intent,level:decision.level,candidates});
+        const interest = classifyInterest(agent.topic,message,decision.intent);
+        const candidates = await contentCatalog.getCandidates({agent,intent:decision.intent,level:decision.level,interest});
+        const reply = await claude.chooseReply({agent,intent:decision.intent,level:decision.level,candidates,interest});
         result = postCheck({decision,reply,approvedCandidates:candidates,agent});
         if (result.action === 'reply') {
           agentFlags = await repo.detectFlags(result.text);
