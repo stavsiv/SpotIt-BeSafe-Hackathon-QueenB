@@ -2,13 +2,13 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const {createEngine}=require('./engine');
 const {createContentCatalog}=require('./catalog');
-const {createClaudeService}=require('./claude');
+const {createOpenAIService}=require('./openai');
 function fixture(overrides={}){
  const calls=[];
  const chat={agent_id:'a',topic:'hobby',role:'positive',max_level:3,is_active:true,consent_status:'granted',age_band_at_start:'12-13',max_level_allowed:1,user_messages_count:0,...overrides};
  const client={async query(sql,params){calls.push([sql,params]);return {rows:sql.startsWith('SELECT c.*')?[chat]:[]};},release(){}};
  const candidates=['a','b'].map(id=>({id,topic:'hobby',role:'positive',intent:'general',interest:'photography',level:0,reviewed:true,text:id==='a'?'צילום זה כיף!':'צילום זה יצירתי!'}));
- const engine=createEngine({pool:{connect:async()=>client},claude:createClaudeService({}),contentCatalog:createContentCatalog({approvedResponses:candidates})});
+ const engine=createEngine({pool:{connect:async()=>client},openai:createOpenAIService({}),contentCatalog:createContentCatalog({approvedResponses:candidates})});
  return {engine,calls,chat};
 }
 test('normal reply uses context without writing message text',async()=>{
