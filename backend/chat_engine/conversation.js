@@ -1,14 +1,14 @@
 const { maximumLevel } = require('./safety');
 
 const OPENINGS = Object.freeze({
-  food: 'היי! איזה מאכלים כיף לך להכין או לטעום?',
-  series: 'היי! איזה סוג של סדרות כיף לך לראות?',
-  sport: 'היי! איזה סוג של ספורט מעניין אותך?',
-  hobby: 'היי! איזה תחביבים מעניינים אותך?',
-  body: 'היי! אפשר לדבר על הרגלים שעוזרים לנו להרגיש טוב, בלי להשוות בין אנשים.'
+  food: 'היי! אני ממש בקטע של פסטה בזמן האחרון 😂 מה המאכל האהוב עלייך?',
+  series: 'הייי, אני מחפשת סדרה חדשה לראות. יש לך המלצה טובה?',
+  sport: 'היי! אני ממש אוהבת כדורסל :) את גם בקטע של ספורט?',
+  hobby: 'הייי :) אני ממש אוהבת לצייר, בעיקר כשמשעמם לי חח. מה את אוהבת לעשות?',
+  body: 'היי :) מה בדרך כלל עושה לך מצב רוח טוב? אני אוהבת לשמוע מוזיקה.'
 });
 function openingFor(topic) {
-  return Object.hasOwn(OPENINGS, topic) ? OPENINGS[topic] : 'היי! על מה בא לך לדבר?';
+  return Object.hasOwn(OPENINGS, topic) ? OPENINGS[topic] : 'הייי :) מה בא לך לדבר היום?';
 }
 
 function createConversationRepository(pool) {
