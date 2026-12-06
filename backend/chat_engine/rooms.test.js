@@ -1,26 +1,29 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { listRooms, listRoomAgents, getInternalAgent } = require('./rooms');
+const { createRoomRepository } = require('./rooms');
 
-test('room contains four public profiles without roles', () => {
-  assert.equal(listRooms()[0].agentCount, 4);
-  const agents = listRoomAgents('hobbies');
-  assert.equal(agents.length, 4);
-  for (const agent of agents) {
-    assert.deepEqual(Object.keys(agent).sort(), ['bio', 'id', 'name']);
-  }
-  assert.equal(JSON.stringify(listRooms()).includes('imposter'), false);
+test('public catalog queries select only public fields and bind topic', async () => {
+  const pool = { query: async (sql, params) => {
+    assert.match(sql, /SELECT id, display_name AS name FROM agents/);
+    assert.deepEqual(params, ['hobby']);
+    return { rows: [{ id: 'example', name: 'נועה' }] };
+  }};
+  assert.deepEqual(await createRoomRepository(pool).listRoomAgents('hobby'), [{ id: 'example', name: 'נועה' }]);
 });
 
-test('internal lookup retains roles and returns independent objects', () => {
-  const agents = listRoomAgents('hobbies').map(a => getInternalAgent('hobbies', a.id));
-  assert.equal(agents.filter(a => a.role === 'imposter').length, 1);
-  agents[0].role = 'imposter';
-  assert.equal(getInternalAgent('hobbies', agents[0].id).role, 'positive');
+test('missing internal agent returns null', async () => {
+  const pool = { query: async (sql, params) => {
+    assert.deepEqual(params, ['hobby', 'missing']);
+    return { rows: [] };
+  }};
+  assert.equal(await createRoomRepository(pool).getInternalAgent('hobby', 'missing'), null);
 });
 
-test('unknown rooms and agents return null', () => {
-  assert.equal(listRoomAgents('missing'), null);
-  assert.equal(getInternalAgent('missing', 'h1'), null);
-  assert.equal(getInternalAgent('hobbies', 'missing'), null);
+test('room counts come from active playable agents', async () => {
+  const pool = { query: async sql => {
+    assert.match(sql, /GROUP BY topic/);
+    assert.match(sql, /is_active/);
+    return { rows: [{ id: 'hobby', agentCount: 5 }] };
+  }};
+  assert.deepEqual(await createRoomRepository(pool).listRooms(), [{ id: 'hobby', agentCount: 5 }]);
 });
