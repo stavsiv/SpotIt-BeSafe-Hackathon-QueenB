@@ -1,5 +1,16 @@
 const { maximumLevel } = require('./safety');
 
+const OPENINGS = Object.freeze({
+  food: 'היי! איזה מאכלים כיף לך להכין או לטעום?',
+  series: 'היי! איזה סוג של סדרות כיף לך לראות?',
+  sport: 'היי! איזה סוג של ספורט מעניין אותך?',
+  hobby: 'היי! איזה תחביבים מעניינים אותך?',
+  body: 'היי! אפשר לדבר על הרגלים שעוזרים לנו להרגיש טוב, בלי להשוות בין אנשים.'
+});
+function openingFor(topic) {
+  return Object.hasOwn(OPENINGS, topic) ? OPENINGS[topic] : 'היי! על מה בא לך לדבר?';
+}
+
 function createConversationRepository(pool) {
   // userId must come from verified authentication middleware, never the request body.
   async function startConversation(userId, roomId, agentId) {
@@ -23,7 +34,7 @@ function createConversationRepository(pool) {
         [userId, agent.id, age, limit]
       );
       await client.query('COMMIT');
-      return { id: rows[0].id, startedAt: rows[0].started_at, agent: { id: agent.id, name: agent.display_name } };
+      return { id: rows[0].id, startedAt: rows[0].started_at, agent: { id: agent.id, name: agent.display_name }, openingMessage: { text: openingFor(roomId), sender: 'agent', turn: 0 } };
     } catch (error) {
       await client.query('ROLLBACK');
       throw error;
@@ -43,4 +54,4 @@ function createConversationRepository(pool) {
   return { startConversation, getConversation };
 }
 
-module.exports = { createConversationRepository };
+module.exports = { createConversationRepository, openingFor };
