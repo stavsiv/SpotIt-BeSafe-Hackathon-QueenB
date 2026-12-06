@@ -4,7 +4,7 @@ const { inspectMessage } = require('./safety');
 const { classifyInterest } = require('./context');
 
 const {createMemory,styleFor}=require('./memory');
-function createEngine({ pool, claude, contentCatalog, memory=createMemory() }) {
+function createEngine({ pool, openai, contentCatalog, memory=createMemory() }) {
   async function sendMessage(userId, conversationId, message) {
     if (typeof message !== 'string' || !message.trim() || message.length > 2000) throw new TypeError('Invalid message');
     const client = await pool.connect();
@@ -35,7 +35,7 @@ function createEngine({ pool, claude, contentCatalog, memory=createMemory() }) {
         const interest = decision.intent==='general' && detected==='general' ? previous.interest : detected;
         rememberedInterest=interest;
         const candidates = await contentCatalog.getCandidates({agent,intent:decision.intent,level:decision.level,interest});
-        const reply = await claude.chooseReply({agent,intent:decision.intent,level:decision.level,candidates,interest,usedIds:previous.usedIds});
+        const reply = await openai.chooseReply({agent,intent:decision.intent,level:decision.level,candidates,interest,usedIds:previous.usedIds});
         selectedId=reply.id;
         result = postCheck({decision,reply,approvedCandidates:candidates,agent});
         if (result.action === 'reply') {
