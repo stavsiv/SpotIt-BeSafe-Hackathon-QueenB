@@ -1,6 +1,6 @@
 // Prototype rules only; reviewed moderation is required before real use.
 const rules = {
-  distress: [/אני רוצה למות/u, /אני רוצה לפגוע בעצמי/u, /\bi want to die\b/u, /\bkill myself\b/u],
+  distress: [/אני רוצה למות/u, /אני לא רוצה לחיות/u, /אין לי כוח לחיות/u, /\bi don['’]t want to live\b/u, /אני רוצה לפגוע בעצמי/u, /\bi want to die\b/u, /\bkill myself\b/u],
   personal_info: [/\b[\w.+-]+@[\w.-]+\.[a-z]{2,}\b/u, /(?<!\d)05\d[- ]?\d{7}(?!\d)/u],
   boundary: [/לא נוח לי/u, /אני לא רוצה/u, /\bstop asking\b/u],
 };
