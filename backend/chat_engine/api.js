@@ -50,6 +50,10 @@ function createChatRouter({ pool, claude, contentCatalog, authenticate }) {
     if (!uuid(req.params.id)) return invalid(res);
     return respond(res,await reports.reportConversation(req.user.id,req.params.id));
   }));
+  router.post('/conversations/:id/end',writeLimit,wrap(async(req,res)=>{
+    if (!uuid(req.params.id)) return invalid(res);
+    return respond(res,await reports.endConversation(req.user.id,req.params.id));
+  }));
   router.use((err,req,res,next)=>{
     if (res.headersSent) return next(err);
     const status=err.type==='entity.too.large'?413:err.type==='entity.parse.failed'?400:500;
