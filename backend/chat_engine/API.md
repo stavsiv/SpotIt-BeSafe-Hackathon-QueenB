@@ -10,9 +10,12 @@ Mount createChatRouter({pool, claude, contentCatalog, authenticate}) at /api in 
 | GET | /api/conversations/:id | none |
 | POST | /api/conversations/:id/messages | message |
 | POST | /api/conversations/:id/report | none |
+| POST | /api/conversations/:id/end | none |
 
 Errors: 400 invalid input, 401 unauthenticated, 404 missing or closed conversation, 413 oversized body, 429 rate limit, 500 generic server error. Responses are not cached.
 
 Dependencies: express, express-rate-limit, pg, @anthropic-ai/sdk. Install in the shared backend package with the team. Rate limits are process-local by default; configure a shared store for multiple instances. Configure trusted proxies explicitly for deployment.
 
-Pending: natural end route, initial agent message, verified auth integration, reviewed content catalog, live database and integration tests. Do not deploy to minors before professional safety review.
+Conversation creation returns openingMessage: { text, sender: 'agent', turn: 0 }. The opening is a fixed neutral topic-specific script, not persisted as chat text. Render it immediately.
+
+Pending: verified auth integration, reviewed content catalog, live database and integration tests. Do not deploy to minors before professional safety review.
