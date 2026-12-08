@@ -1,0 +1,21 @@
+const drafts = {
+  hobby: { general: ['איזה כיף שיש משהו יצירתי לעשות בזמן הפנוי :)','יש ימים שפשוט כיף לנסות תחביב חדש.'], photography: ['וואי, צילום זה ממש יצירתי!','יש משהו יפה בלתפוס רגע קטן בתמונה.'], art: ['ציור זה אחלה דרך להביע רעיונות.','לפעמים הכי כיף לצייר בלי לתכנן מראש.'], music: ['מוזיקה ממש יכולה לשנות את האווירה.','איזה כיף לגלות שירים חדשים!'] },
+  sport: { general: ['כיף למצוא פעילות שנהנים ממנה.','לא חייבים להיות מקצוענים בשביל ליהנות מספורט :)'], basketball: ['כדורסל זה משחק ממש דינמי!','הכי כיף כשיש עבודת צוות טובה.'], football: ['כדורגל זה ממש עניין של עבודת צוות.','כיף לראות משחק טוב!'], swimming: ['שחייה יכולה להיות ממש מהנה.','יש משהו רגוע בתנועה במים.'] },
+  food: { general: ['כיף לנסות טעמים חדשים :)','לכל אחד יש טעם אחר וזה לגמרי בסדר.'], pasta: ['פסטה זה תמיד רעיון נחמד חח.','יש כל כך הרבה סוגים של רטבים לפסטה!'], baking: ['אפייה זה ממש יצירתי.','הריח של מאפים טריים פשוט כיף.'] },
+  series: { general: ['כיף למצוא סדרה טובה ולהתלהב ממנה.','לפעמים קשה לבחור מה לראות חח.'], comedy: ['קומדיות זה אחלה כשבא קצת לצחוק.','דמויות מצחיקות יכולות להפוך סדרה לממש כיפית.'], animation: ['באנימציה אפשר ליצור עולמות ממש מיוחדים.','יש סדרות אנימציה עם סיפורים מדהימים.'] },
+  body: { general: ['לכל אחד מתאים משהו אחר, וזה בסדר.','אפשר לדבר על דברים שעושים לנו טוב בלי להשוות בין אנשים.'], music: ['מוזיקה יכולה להיות דרך נחמדה להירגע.','כיף למצוא שיר שעושה מצב רוח טוב.'] }
+};
+const styles=['warm','calm'];
+const draftResponses=Object.entries(drafts).flatMap(([topic,groups])=>[
+  ...Object.entries(groups).flatMap(([interest,texts])=>texts.map((text,i)=>({id:topic+'_'+interest+'_'+i,topic,role:'positive',intent:'general',interest,style:styles[i%2],level:0,text,reviewed:false}))),
+  {id:topic+'_boundary',topic,role:'positive',intent:'boundary',interest:'general',level:0,text:'ברור, אין בעיה. אפשר לעצור או לדבר על משהו אחר.',reviewed:false},
+  {id:topic+'_privacy',topic,role:'positive',intent:'personal_info',interest:'general',level:0,text:'אין צורך לשתף פרטים אישיים כאן. אפשר לדבר על הנושא בלי זה.',reviewed:false}
+]);
+function createContentCatalog({approvedResponses=[]}={}) {
+  if(!Array.isArray(approvedResponses)) throw new TypeError('Approved catalog required');
+  const entries=approvedResponses.filter(c=>c.reviewed===true).map(c=>Object.freeze({...c}));
+  return {async getCandidates({agent,intent,level,interest='general'}){
+    return entries.filter(c=>c.topic===agent.topic&&c.role===agent.role&&c.intent===intent&&Number.isInteger(c.level)&&c.level>=0&&c.level<=level&&(!c.interest||c.interest==='general'||c.interest===interest));
+  }};
+}
+module.exports={draftResponses,createContentCatalog};

@@ -1,0 +1,59 @@
+const INTENTS = new Set(['opening', 'general', 'boundary', 'personal_info']);
+const TOPICS = new Set(['food', 'series', 'sport', 'hobby', 'body']);
+
+function createOpenAIService({ client, model }) {
+  // Candidates must originate from the server-side reviewed content catalog,
+  // never from the browser or arbitrary model output.
+  async function chooseReply({ agent, intent, level, candidates, interest = 'general', usedIds = [] }) {
+    if (!INTENTS.has(intent) || !TOPICS.has(agent.topic) ||
+        !['positive', 'harmful'].includes(agent.role) ||
+        !Number.isInteger(level) || level < 0 || level > 3) {
+      throw new Error('Invalid response context');
+    }
+    const eligible = candidates.filter(c => c.reviewed === true &&
+      c.topic === agent.topic && c.role === agent.role &&
+      c.intent === intent && Number.isInteger(c.level) &&
+      c.level >= 0 && c.level <= level &&
+      typeof c.id === 'string' && /^[a-zA-Z0-9_-]{1,64}$/.test(c.id) &&
+      typeof c.text === 'string' && c.text.length > 0 && c.text.length <= 240);
+    const safeInterest = /^[a-z_]{1,24}$/.test(interest) ? interest : 'general';
+    const matched = eligible.filter(c => c.interest === safeInterest);
+    const relevant = matched.length ? matched : eligible.filter(c => !c.interest || c.interest === 'general');
+    const style = ['warm','playful','calm','concise'].includes(agent.style) ? agent.style : 'warm';
+    const fresh = relevant.filter(c=>!usedIds.includes(c.id));
+    const available = fresh.length ? fresh : relevant;
+    const styled = available.filter(c=>c.style===style);
+    const allowed = styled.length ? styled : available;
+    if (!allowed.length) return { text: 'נעצור כאן את השיחה.', source: 'script', stop: true };
+    const fallback = () => ({ ...allowed[0], source: 'script' });
+    if (!client || !model || allowed.length === 1) return fallback();
+    try {
+      const result = await client.responses.create({
+        model, max_output_tokens: 128, store: false,
+        instructions: 'Select exactly one permitted response ID for a supervised educational simulation. Return only the ID. Never generate dialogue.',
+        input: JSON.stringify({
+          topic: agent.topic, role: agent.role, intent, level, interest: safeInterest, style,
+          options: allowed.map(({ id, text }) => ({ id, text }))
+        })
+      }, { timeout: 5000, maxRetries: 0 });
+      if (result.status !== 'completed' || typeof result.output_text !== 'string') return fallback();
+      const selected = allowed.find(c => c.id === result.output_text.trim());
+      return selected ? { ...selected, source: 'ai' } : fallback();
+    } catch {
+      // Do not log provider errors or request bodies.
+      return fallback();
+    }
+  }
+  return { chooseReply };
+}
+
+function fromEnvironment(env = process.env) {
+  if (!env.OPENAI_API_KEY || !env.OPENAI_MODEL) return createOpenAIService({});
+  const OpenAI = require('openai');
+  return createOpenAIService({
+    client: new OpenAI({ apiKey: env.OPENAI_API_KEY, logLevel: 'off' }),
+    model: env.OPENAI_MODEL
+  });
+}
+
+module.exports = { createOpenAIService, fromEnvironment };

@@ -1,0 +1,12 @@
+const interests = {
+  hobby: { photography: /צילום|לצלם|מצלמ|photography/iu, art: /ציור|לצייר|drawing/iu, music: /מוזיקה|מוסיקה|music/iu },
+  sport: { basketball: /כדורסל|basketball/iu, football: /כדורגל|football|soccer/iu, swimming: /שחייה|לשחות|swimming/iu },
+  food: { pasta: /פסטה|pasta/iu, baking: /אפייה|לאפות|baking/iu },
+  series: { comedy: /קומדיה|מצחיק|comedy/iu, animation: /אנימציה|animation/iu },
+  body: { music: /מוזיקה|music/iu }
+};
+function classifyInterest(topic, message, intent) {
+  if (intent !== 'general' || typeof message !== 'string' || !Object.hasOwn(interests,topic)) return 'general';
+  return Object.entries(interests[topic]).find(([,pattern])=>pattern.test(message))?.[0] ?? 'general';
+}
+module.exports={classifyInterest};

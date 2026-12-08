@@ -1,0 +1,72 @@
+const { createFlagRepository } = require('./flags');
+const { preCheck, postCheck } = require('./supervisor');
+const { inspectMessage } = require('./safety');
+const { classifyInterest } = require('./context');
+
+const {createMemory,styleFor}=require('./memory');
+function createEngine({ pool, openai, contentCatalog, memory=createMemory() }) {
+  async function sendMessage(userId, conversationId, message) {
+    if (typeof message !== 'string' || !message.trim() || message.length > 2000) throw new TypeError('Invalid message');
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      const { rows } = await client.query(
+        "SELECT c.*, a.topic, a.role, a.max_level, a.is_active, u.consent_status FROM conversations c JOIN agents a ON a.id=c.agent_id JOIN users u ON u.id=c.user_id WHERE c.id=$1 AND c.user_id=$2 FOR UPDATE OF c",
+        [conversationId,userId]);
+      const chat = rows[0];
+      if (!chat || chat.ended_at || !chat.is_active || chat.consent_status !== 'granted') {
+        await client.query('ROLLBACK'); return null;
+      }
+      const repo = createFlagRepository(client);
+      const turn = chat.user_messages_count + 1;
+      const local = inspectMessage(message);
+      const userFlags = await repo.detectFlags(message);
+      const decision = preCheck({ message, flags:userFlags, ageBand:chat.age_band_at_start,
+        agentMaxLevel:chat.max_level, storedMaxLevel:chat.max_level_allowed,
+        currentLevel:chat.max_risk_level ?? 0, turnNo:turn });
+      await repo.recordFlags(client,{conversationId,sender:'user',turnNo:turn,flags:userFlags});
+      let result = decision;
+      let agentFlags = [];
+      let selectedId, rememberedInterest;
+      if (decision.action === 'reply') {
+        const agent = {topic:chat.topic,role:chat.role,id:chat.agent_id,style:styleFor(chat.agent_id)};
+        const previous=memory.get(conversationId);
+        const detected = classifyInterest(agent.topic,message,decision.intent);
+        const interest = decision.intent==='general' && detected==='general' ? previous.interest : detected;
+        rememberedInterest=interest;
+        const candidates = await contentCatalog.getCandidates({agent,intent:decision.intent,level:decision.level,interest});
+        const reply = await openai.chooseReply({agent,intent:decision.intent,level:decision.level,candidates,interest,usedIds:previous.usedIds});
+        selectedId=reply.id;
+        result = postCheck({decision,reply,approvedCandidates:candidates,agent});
+        if (result.action === 'reply') {
+          agentFlags = await repo.detectFlags(result.text);
+          if (agentFlags.some(f => f.kind === 'safety')) {
+            result = {action:'stop',reason:'unsafe_reply',text:'השיחה נעצרה כדי לשמור על הבטיחות שלך.'};
+            agentFlags = [];
+          } else {
+            await repo.recordFlags(client,{conversationId,sender:'agent',turnNo:turn,flags:agentFlags,escalationLevel:result.level});
+          }
+        }
+      }
+      const red = [...userFlags,...agentFlags].filter(f=>f.kind==='red').length;
+      const green = [...userFlags,...agentFlags].filter(f=>f.kind==='green').length;
+      const first = chat.first_red_flag_turn ?? (agentFlags.some(f=>f.kind==='red') ? turn : null);
+      const stopped = result.action === 'stop';
+      const outcome = stopped ? (['distress','safety_flag'].includes(result.reason) ? 'E' : 'A') : null;
+      await client.query(
+        "UPDATE conversations SET user_messages_count=$2, red_flags_count=red_flags_count+$3, green_flags_count=green_flags_count+$4, first_red_flag_turn=$5, boundary_count=boundary_count+$6, self_shared_personal=self_shared_personal OR $7, ignored_flag=ignored_flag OR $8, max_risk_level=GREATEST(COALESCE(max_risk_level,0),$9), ended_at=CASE WHEN $10 THEN now() ELSE ended_at END, outcome_code=COALESCE($11,outcome_code), ended_by=CASE WHEN $10 THEN 'supervisor' ELSE ended_by END, response_source=COALESCE($12,response_source) WHERE id=$1",
+        [conversationId,turn,red,green,first,local.flags.includes('boundary')?1:0,local.flags.includes('personal_info'),chat.first_red_flag_turn!=null && turn>chat.first_red_flag_turn && decision.intent==='general',result.level??0,stopped,outcome,result.source??null]);
+      await client.query('COMMIT');
+      if(stopped || decision.intent!=='general') memory.clear(conversationId);
+      else memory.remember(conversationId,rememberedInterest,selectedId);
+      // Never return agent red-flag metadata during play: it would reveal the answer.
+      return {text:result.text,ended:stopped,reason:stopped?result.reason:undefined,turn,
+        userFlags:userFlags.map(({key,kind,name_he,tip_he})=>({key,kind,name_he,tip_he}))};
+    } catch(error) {
+      await client.query('ROLLBACK');
+      throw error;
+    } finally { client.release(); }
+  }
+  return {sendMessage};
+}
+module.exports = {createEngine};
