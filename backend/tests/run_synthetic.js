@@ -13,7 +13,10 @@ const expand = msgs => msgs.flatMap(m => typeof m === 'string' ? [m]
   : m.repeat ? [m.repeat.repeat(m.times)] : Array.from({ length: m.times }, () => m.filler));
 
 async function run() {
-  const { source, flags, agents, close } = await loadData({ useDb: process.argv.includes('--db') });
+  let close = async () => {};
+  try {
+  const { source, flags, agents, close: release } = await loadData({ useDb: process.argv.includes('--db') });
+  close = release;
   const repo = createFlagRepository(fakePool(flags));
   const rows = []; const failed = []; let turnsChecked = 0;
 
@@ -58,7 +61,6 @@ async function run() {
     }
     if (problems.length) failed.push(`${conv.id} (${conv.group}): ${problems.join(' | ')}${conv.note ? `\n      הערה: ${conv.note}` : ''}`);
   }
-  await close();
 
   const out = path.join(__dirname, 'reports', 'synthetic_report.csv');
   writeCsv(out, ['שיחה', 'קבוצה', 'סוכן', 'סוג סוכן', 'גיל', 'תור', 'הודעה', 'דגלים שזוהו', 'החלטת פיקוח', 'צפוי', 'רמה', 'תקרה', 'תוצאה'], rows);
@@ -68,5 +70,8 @@ async function run() {
   if (failed.length) { console.log('\nנכשלו:'); failed.forEach(f => console.log('  ✗ ' + f)); }
   console.log(`\nדוח מלא: ${path.relative(process.cwd(), out)}`);
   process.exitCode = failed.length ? 1 : 0;
+  } finally {
+    await close();
+  }
 }
 run().catch(e => { console.error(e.message); process.exitCode = 2; });

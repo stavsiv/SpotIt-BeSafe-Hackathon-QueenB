@@ -7,8 +7,10 @@ const { loadData, fakePool, writeCsv } = require('./lib/load_data');
 const data = require('./keywords/labeled_messages.json');
 
 async function run() {
-  const { source, flags, close } = await loadData({ useDb: process.argv.includes('--db') });
-  await close();
+  let close = async () => {};
+  try {
+  const { source, flags, close: release } = await loadData({ useDb: process.argv.includes('--db') });
+  close = release;
   const repo = createFlagRepository(fakePool(flags));
   const stats = {}; const s = k => (stats[k] ??= { tp: 0, fn: 0, fp: 0 });
   const rows = []; const misses = []; const falseAlarms = [];
@@ -40,5 +42,8 @@ async function run() {
   if (falseAlarms.length) { console.log('\nהתרעות שווא (זוהה בלי סיבה):'); falseAlarms.forEach(x => console.log('  - ' + x)); }
   console.log(`\nדוחות: tests/reports/keyword_messages.csv, tests/reports/keyword_summary.csv`);
   process.exitCode = misses.length || falseAlarms.length ? 1 : 0;
+  } finally {
+    await close();
+  }
 }
 run().catch(e => { console.error(e.message); process.exitCode = 2; });

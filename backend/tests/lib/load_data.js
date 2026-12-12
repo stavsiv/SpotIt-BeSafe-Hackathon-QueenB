@@ -38,9 +38,14 @@ async function loadData({ useDb }) {
   require('dotenv').config({ path: path.join(__dirname, '..', '..', '.env') });
   const { createPool } = require('../../chat_engine/db');
   const pool = createPool();
-  const flags = (await pool.query('SELECT id, key, kind, name_he, tip_he, severity, keywords FROM flag_types WHERE is_active ORDER BY id')).rows;
-  const agents = (await pool.query('SELECT display_name, topic, role, tactic, max_level, is_active FROM agents')).rows;
-  return { source: 'Neon (DATABASE_URL)', flags, agents, close: () => pool.end() };
+  try {
+    const flags = (await pool.query('SELECT id, key, kind, name_he, tip_he, severity, keywords FROM flag_types WHERE is_active ORDER BY id')).rows;
+    const agents = (await pool.query('SELECT display_name, topic, role, tactic, max_level, is_active FROM agents')).rows;
+    return { source: 'Neon (DATABASE_URL)', flags, agents, close: () => pool.end() };
+  } catch (error) {
+    await pool.end();
+    throw error;
+  }
 }
 
 // מאגר דגלים מדומה עבור flags.js: מחזיר את השורות בלי לגשת למסד.
