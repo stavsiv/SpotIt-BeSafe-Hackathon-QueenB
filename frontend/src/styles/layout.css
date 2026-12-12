@@ -8,8 +8,6 @@
 .auth-brand { font-size: 44px; }
 .auth-tagline { font-size: var(--fs-lg); }
 .auth-intro-box { background: var(--c-hobby); color: var(--c-hobby-ink); border-radius: var(--r-card); padding: var(--sp-4); }
-.auth-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
-.auth-tile { border-radius: var(--r-card); padding: var(--sp-4); display: flex; align-items: center; gap: 10px; font-weight: 500; }
 .auth-card { padding: var(--sp-6) var(--sp-5); box-shadow: var(--shadow); border: 0; }
 .auth-title { font-size: var(--fs-xl); margin-bottom: var(--sp-4); }
 .form { display: grid; gap: var(--sp-4); }
@@ -122,7 +120,6 @@
   .topic-tile { min-height: 0; }
   .auth-body { grid-template-columns: 1fr; max-width: 560px; }
   .auth-intro { padding: var(--sp-5); }
-  .auth-tiles { display: none; }
 }
 
 /* ===== טלפון: צ'אט במסך מלא, חלון הצד במגירה ===== */
