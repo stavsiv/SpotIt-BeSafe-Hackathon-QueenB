@@ -187,7 +187,5 @@ dialog.modal.modal-wide { width: min(560px, calc(100vw - 32px)); max-height: cal
 .sum-actions { display: flex; gap: var(--sp-2); justify-content: center; flex-wrap: wrap; }
 
 /* ===== לוגו ===== */
-.wordmark { font-weight: 700; letter-spacing: -0.01em; line-height: 1.1; display: inline-flex; align-items: flex-end; color: var(--c-ink); margin: 0; padding-top: 0.4em; }
-.wordmark-i { position: relative; display: inline-block; }
-.wordmark-flag { position: absolute; width: 0.5em; height: 0.5em; top: -0.4em; left: 50%; margin-left: -0.06em; color: var(--c-ink); }
-.wordmark + * { margin-top: 0; }
+.wordmark { font-weight: 700; letter-spacing: -0.01em; line-height: 1.15; display: inline-block; white-space: nowrap; color: var(--c-ink); margin: 0; }
+.wordmark-lens { display: inline-block; width: 0.72em; height: 0.72em; vertical-align: -0.15em; margin: 0 -0.02em 0 0.02em; }

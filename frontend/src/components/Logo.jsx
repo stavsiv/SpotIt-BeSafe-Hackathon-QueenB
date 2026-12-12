@@ -1,26 +1,26 @@
-// הלוגו של SpotIt: דגל ורוד שנעוץ באות I, כמו "לזהות דגלים".
-const FLAG = '#EFA3A3';
+// הלוגו של SpotIt: ה-o היא זכוכית מגדלת, כמו "לזהות".
+const LENS = '#A9BFE6';
 
-// הלוגו המלא (טקסט). מוט הדגל ממשיך את האות I כלפי מעלה, וממוקם יחסית אליה, כך שהוא נשאר במקום בכל גודל.
+// הלוגו המלא. הזכוכית המגדלת היא SVG בגודל של אות, כך שהיא נשארת בפרופורציה בכל גודל.
 export function Wordmark({ size = 24, as: Tag = 'span', className = '' }) {
   return (
     <Tag className={`wordmark ${className}`} style={{ fontSize: size }} dir="ltr" aria-label="SpotIt">
-      <span aria-hidden="true">Spot</span>
-      <span className="wordmark-i" aria-hidden="true">
-        I
-        <svg className="wordmark-flag" viewBox="0 0 10 10" aria-hidden="true"><rect x="0" y="0" width="2.4" height="10.5" fill="currentColor" /><path d="M2.4 0 H10 L7.6 2.6 L10 5.2 H2.4 Z" fill={FLAG} /></svg>
-      </span>
-      <span aria-hidden="true">t</span>
+      <span aria-hidden="true">Sp</span>
+      <svg className="wordmark-lens" viewBox="0 0 14 14" aria-hidden="true">
+        <circle cx="6" cy="6" r="4.3" fill="none" stroke={LENS} strokeWidth="2.4" />
+        <path d="M9.3 9.3 L12.6 12.6" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+      </svg>
+      <span aria-hidden="true">tIt</span>
     </Tag>
   );
 }
 
-// הסמל לבד (לסרגל ולאייקון של הדפדפן): מוט ודגל.
-export function LogoMark({ size = 28, pole = '#FFFFFF' }) {
+// הסמל לבד (לסרגל ולאייקון של הדפדפן): זכוכית מגדלת.
+export function LogoMark({ size = 28, handle = '#FFFFFF' }) {
   return (
     <svg width={size} height={size} viewBox="0 0 28 28" aria-hidden="true">
-      <rect x="8" y="4" width="3" height="20" rx="1.5" fill={pole} />
-      <path d="M11 5 H22 L18.5 9 L22 13 H11 Z" fill={FLAG} />
+      <circle cx="12" cy="12" r="7" fill="none" stroke={LENS} strokeWidth="3.5" />
+      <path d="M17 17 L23 23" stroke={handle} strokeWidth="3.5" strokeLinecap="round" />
     </svg>
   );
 }
