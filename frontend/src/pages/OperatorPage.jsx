@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { IconLogout } from '@tabler/icons-react';
 import { authApi } from '../api/auth';
+import { Wordmark } from '../components/Logo';
 import { useAuth } from '../context/AuthContext';
 import { he, errorText } from '../i18n/he';
 
@@ -17,7 +18,7 @@ export default function OperatorPage() {
   return (
     <div className="operator">
       <header className="auth-top">
-        <span className="brand">{he.appName}<span className="brand-dot" aria-hidden="true" /></span>
+        <Wordmark size={26} className="brand" />
         <div style={{ display: 'flex', gap: 8 }}>
           <Link className="btn btn-ghost btn-sm" to="/">{he.operator.toHome}</Link>
           <button className="btn btn-primary btn-sm" onClick={() => logout().then(() => navigate('/login'))}><IconLogout size={16} />{he.nav.logout}</button>

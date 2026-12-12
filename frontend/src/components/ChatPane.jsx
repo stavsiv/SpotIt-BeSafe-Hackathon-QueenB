@@ -4,6 +4,7 @@ import { he } from '../i18n/he';
 import { topicOf } from '../lib/topics';
 import Avatar from './Avatar';
 import SummaryView from './SummaryView';
+import { Wordmark } from './Logo';
 import { agentAvatar } from '../lib/avatars';
 import { useAuth } from '../context/AuthContext';
 
@@ -42,7 +43,7 @@ export default function ChatPane({ chat, typing, demo, busy, sound, onSend, onFi
               <div className="chat-status">{chat.ended ? (chat.result?.full ? he.chat.ended : he.chat.stopped) : `${he.chat.online} · # ${topicOf(chat.room).name}`}</div>
             </div>
           </>
-        ) : <div className="chat-who"><div className="chat-name">{he.appName}</div></div>}
+        ) : <div className="chat-who"><Wordmark size={22} /></div>}
         <button className="icon-btn soft only-mobile" onClick={sound.toggle} aria-label={sound.enabled ? he.nav.soundOn : he.nav.soundOff}>
           {sound.enabled ? <IconVolume size={20} /> : <IconVolumeOff size={20} />}
         </button>

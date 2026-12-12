@@ -2,6 +2,7 @@ import { IconShieldHeart } from '@tabler/icons-react';
 import { useState } from 'react';
 import { he } from '../i18n/he';
 import HelpDialog from './HelpDialog';
+import { Wordmark } from './Logo';
 
 // מעטפת למסכי ההתחברות וההרשמה: צד מיתוג פסטלי וכרטיס טופס. החדרים מוצגים רק אחרי ההתחברות.
 export default function AuthLayout({ title, children }) {
@@ -9,12 +10,12 @@ export default function AuthLayout({ title, children }) {
   return (
     <div className="auth">
       <header className="auth-top">
-        <span className="brand">{he.appName}<span className="brand-dot" aria-hidden="true" /></span>
+        <Wordmark size={26} className="brand" />
         <button className="btn btn-danger-outline btn-sm" onClick={() => setHelp(true)}><IconShieldHeart size={18} />{he.nav.help}</button>
       </header>
       <div className="auth-body">
         <aside className="auth-intro">
-          <h1 className="auth-brand">{he.appName}</h1>
+          <Wordmark as="h1" size={48} className="auth-brand" />
           <p className="auth-tagline">{he.tagline}</p>
           <div className="auth-intro-box"><b>לפני שנכנסים: </b>{he.intro}</div>
         </aside>

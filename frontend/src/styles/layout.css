@@ -1,11 +1,8 @@
 /* ===== מסכי התחברות והרשמה ===== */
 .auth { min-height: 100%; display: flex; flex-direction: column; background: var(--c-bg); }
 .auth-top { display: flex; align-items: center; justify-content: space-between; padding: var(--sp-4) var(--sp-5); }
-.brand { font-size: var(--fs-xl); font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
-.brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c-accent); display: inline-block; }
 .auth-body { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 460px); gap: var(--sp-6); padding: var(--sp-4) var(--sp-5) var(--sp-6); max-width: 1120px; width: 100%; margin: 0 auto; align-items: start; }
 .auth-intro { background: var(--c-side); border-radius: var(--r-lg); padding: var(--sp-6); display: flex; flex-direction: column; gap: var(--sp-4); }
-.auth-brand { font-size: 44px; }
 .auth-tagline { font-size: var(--fs-lg); }
 .auth-intro-box { background: var(--c-hobby); color: var(--c-hobby-ink); border-radius: var(--r-card); padding: var(--sp-4); }
 .auth-card { padding: var(--sp-6) var(--sp-5); box-shadow: var(--shadow); border: 0; }
@@ -25,7 +22,7 @@
 .scrim { display: none; }
 
 .rail { background: var(--c-ink); border-radius: 20px; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: var(--sp-4) 0; }
-.rail-logo { color: #fff; font-weight: 600; font-size: 20px; margin-bottom: 6px; }
+.rail-logo { display: grid; place-items: center; margin-bottom: 6px; }
 .rail-spacer { flex: 1; }
 .rail-btn { width: 44px; height: 44px; border-radius: 50%; border: 0; background: transparent; color: #DCD6E6; display: inline-flex; align-items: center; justify-content: center; }
 .rail-btn:hover { background: rgba(255,255,255,.1); }
@@ -133,7 +130,7 @@
   .home[data-drawer="open"] .nav-area { transform: none; box-shadow: var(--shadow); }
   .home[data-drawer="open"] .scrim { display: block; position: fixed; inset: 0; background: rgba(46, 42, 53, .3); border: 0; z-index: 10; }
   .rail { flex-direction: row; padding: 6px 8px; gap: 4px; border-radius: 16px; }
-  .rail-logo { margin: 0 6px 0 4px; }
+  .rail-logo { margin: 0 4px; }
   .rail-btn { width: 40px; height: 40px; }
   .side { flex: 1; }
   .topic-grid { grid-template-columns: 1fr 1fr; }
@@ -142,7 +139,7 @@
   .auth-top { padding: var(--sp-3) var(--sp-4); }
   .auth-body { padding: 0 var(--sp-3) var(--sp-5); gap: var(--sp-3); }
   .auth-intro { padding: var(--sp-4); }
-  .auth-brand { display: none; }
+  .wordmark.auth-brand { display: none; }
   .auth-card { padding: var(--sp-5) var(--sp-4); }
   .row-2 { grid-template-columns: 1fr; }
 }
@@ -188,3 +185,9 @@ dialog.modal.modal-wide { width: min(560px, calc(100vw - 32px)); max-height: cal
 .sum-tips { margin: 0; padding-inline-start: 18px; display: grid; gap: 4px; font-size: var(--fs-sm); }
 .sum-privacy { text-align: center; }
 .sum-actions { display: flex; gap: var(--sp-2); justify-content: center; flex-wrap: wrap; }
+
+/* ===== לוגו ===== */
+.wordmark { font-weight: 700; letter-spacing: -0.01em; line-height: 1.1; display: inline-flex; align-items: flex-end; color: var(--c-ink); margin: 0; padding-top: 0.4em; }
+.wordmark-i { position: relative; display: inline-block; }
+.wordmark-flag { position: absolute; width: 0.5em; height: 0.5em; top: -0.4em; left: 50%; margin-left: -0.06em; color: var(--c-ink); }
+.wordmark + * { margin-top: 0; }

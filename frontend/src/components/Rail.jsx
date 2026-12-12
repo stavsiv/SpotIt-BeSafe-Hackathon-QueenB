@@ -3,6 +3,7 @@ import { IconMessages, IconVolume, IconVolumeOff, IconLayoutDashboard, IconShiel
 import { he } from '../i18n/he';
 import { useAuth } from '../context/AuthContext';
 import Avatar from './Avatar';
+import { LogoMark } from './Logo';
 
 // פס הניווט, מלמעלה: לוגו, פרופיל, חדרי נושא, צליל (ומצב מפעיל למפעיל). למטה: עזרה ויציאה.
 // בטלפון הוא מוצג כשורה בראש המגירה.
@@ -14,7 +15,7 @@ export default function Rail({ sound, onRooms, onProfile, onHelp }) {
   );
   return (
     <nav className="rail" aria-label="ניווט ראשי">
-      <div className="rail-logo" aria-hidden="true">S</div>
+      <div className="rail-logo"><LogoMark size={30} /><span className="sr-only">SpotIt</span></div>
       <button className="rail-btn rail-me" onClick={onProfile} aria-label={he.nav.profile} title={he.nav.profile}>
         <Avatar name={user.nickname} avatar={user.avatar} size={40} />
       </button>
