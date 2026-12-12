@@ -11,9 +11,12 @@
 | POST | /api/auth/logout | `{}` | 204, העוגייה נמחקת |
 | GET | /api/auth/me | - | 200 `{user}` או 401 |
 | PATCH | /api/auth/me/nickname | nickname | 200 `{user}` |
+| PATCH | /api/auth/me/avatar | avatar (מפתח מהרשימה, או null) | 200 `{user}` |
 | GET | /api/operator/progress | - | למפעיל בלבד: 200 `{users:[...]}` לפי publicRef |
 
-`user` = `{ publicRef, nickname, role: 'student'|'operator', ageBand: '12-13'|'14+', consentStatus }`.
+`user` = `{ publicRef, nickname, role: 'student'|'operator', ageBand: '12-13'|'14+', consentStatus, avatar }`.
+
+מפתחות avatar: דמויות `hoodie cap curls bun beanie longhair spacebuns buzz bucket sidetail`, תחומי עניין `headphones gaming skate camera brush music basketball planet`. `null` = האות הראשונה של הכינוי.
 אחרי login, `role` קובע לאן לנתב: תלמידה לחדרים, מפעיל לדשבורד.
 
 ## שגיאות (`{ error }`)
@@ -25,6 +28,7 @@
 | 401 | invalid_credentials | אימייל או סיסמה שגויים (הודעה אחת לשני המקרים) |
 | 401 | unauthorized | לא מחוברת / העוגייה פגה |
 | 403 | forbidden | תלמידה שניסתה להיכנס לנתיב מפעיל |
+| 400 | invalid_avatar | מפתח שלא ברשימה |
 | 409 | email_taken / nickname_taken | כבר תפוס |
 | 415 | json_required | בקשה בלי Content-Type: application/json |
 | 429 | too_many_attempts | יותר מ-10 ניסיונות הרשמה/התחברות ב-15 דקות |

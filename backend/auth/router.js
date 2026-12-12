@@ -1,7 +1,7 @@
 // /api/auth: הרשמה, התחברות, יציאה, פרטי המשתמשת ושינוי כינוי.
 const express = require('express');
 const { rateLimit } = require('express-rate-limit');
-const { validateRegistration, email: cleanEmail, nickname: cleanNickname } = require('./validation');
+const { validateRegistration, email: cleanEmail, nickname: cleanNickname, avatar: cleanAvatar } = require('./validation');
 const { toPublic } = require('./users');
 const { COOKIE_NAME, cookieOptions } = require('./tokens');
 
@@ -50,6 +50,14 @@ function createAuthRouter({ users, tokens, passwords, authenticate, env = proces
     if (!nickname) return res.status(400).json({ error: 'invalid_nickname' });
     const result = await users.updateNickname(req.user.id, nickname);
     if (result.error) return res.status(result.error === 'nickname_taken' ? 409 : 404).json({ error: result.error });
+    return res.json({ user: toPublic(result.user) });
+  }));
+
+  router.patch('/me/avatar', authenticate, wrap(async (req, res) => {
+    const avatar = cleanAvatar(req.body?.avatar);
+    if (!avatar) return res.status(400).json({ error: 'invalid_avatar' });
+    const result = await users.updateAvatar(req.user.id, avatar.value);
+    if (result.error) return res.status(404).json({ error: result.error });
     return res.json({ user: toPublic(result.user) });
   }));
 

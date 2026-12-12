@@ -2,6 +2,11 @@
 const crypto = require('crypto');
 
 const MIN_AGE = 12;
+// רשימה סגורה של אוואטרים. אותם מפתחות בפרונט (frontend/src/lib/avatars.jsx).
+const AVATARS = Object.freeze([
+  'hoodie', 'cap', 'curls', 'bun', 'beanie', 'longhair', 'spacebuns', 'buzz', 'bucket', 'sidetail',
+  'headphones', 'gaming', 'skate', 'camera', 'brush', 'music', 'basketball', 'planet'
+]);
 const CONSENT_VERSION = 'hack-v1';
 const REF_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // בלי 0/O ו-1/I שמתבלבלים
 
@@ -35,6 +40,12 @@ function nickname(value) {
 }
 
 // הגיל מחושב לפי שנה בלבד (אין תאריך לידה מלא), כמו במסמך v3.
+// null מוחק את הבחירה (חזרה לאות של הכינוי).
+function avatar(value) {
+  if (value === null) return { value: null };
+  return typeof value === 'string' && AVATARS.includes(value) ? { value } : null;
+}
+
 function ageBandFor(birthYear, now = new Date()) {
   if (!Number.isInteger(birthYear)) return null;
   const age = now.getFullYear() - birthYear;
@@ -68,4 +79,4 @@ function validateRegistration(body) {
   return { value };
 }
 
-module.exports = { email, password, personName, nickname, ageBandFor, publicRef, validateRegistration, CONSENT_VERSION };
+module.exports = { AVATARS, avatar, email, password, personName, nickname, ageBandFor, publicRef, validateRegistration, CONSENT_VERSION };

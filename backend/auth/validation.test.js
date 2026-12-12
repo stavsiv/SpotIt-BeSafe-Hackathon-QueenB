@@ -38,3 +38,11 @@ test('public_ref is random and fits the column', () => {
   assert.ok(a.length <= 12);
   assert.notEqual(a, b);
 });
+
+test('avatar accepts only the closed list or null', () => {
+  assert.equal(v.AVATARS.length, 18);
+  assert.deepEqual(v.avatar('hoodie'), { value: 'hoodie' });
+  assert.deepEqual(v.avatar(null), { value: null });
+  assert.equal(v.avatar('../../etc'), null);
+  assert.equal(v.avatar(undefined), null);
+});

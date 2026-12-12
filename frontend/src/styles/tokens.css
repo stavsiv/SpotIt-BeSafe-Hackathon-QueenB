@@ -1,0 +1,49 @@
+/* SpotIt design system: צבעים, טיפוגרפיה, ריווח ופינות.
+   כל רכיב משתמש רק במשתנים האלה, לא בצבעים קשיחים. */
+:root {
+  /* בסיס */
+  --c-bg: #FFFFFF;
+  --c-side: #FAF8FC;          /* חלונות צד */
+  --c-surface: #FFFFFF;       /* כרטיסים */
+  --c-line: #EEE8F2;          /* קווי הפרדה ומסגרות */
+  --c-ink: #2E2A35;           /* טקסט ראשי, פס ניווט, כפתור ראשי */
+  --c-ink-soft: #6E6878;      /* טקסט משני (ניגודיות 5.3:1 על לבן) */
+  --c-on-ink: #FFFFFF;
+
+  /* מוביל */
+  --c-accent: #CBC3D6;        /* לילך מאובק: בועות שלי, בחירה */
+  --c-accent-ink: #2E2A35;
+  --c-accent-strong: #4A3B5C; /* טקסט על לילך בהיר, קישורים */
+
+  /* בועות: מילוי לבן, טקסט שחור, מסגרת פסטל */
+  --c-them: #F6E8F3;          /* גוון ורוד לרקעים קטנים (נבחר ברשימה, הקלדה) */
+  --c-them-ink: #5C3756;
+  --c-bubble-text: #1F1C24;
+  --c-bubble-them: #EDC3DE;   /* מסגרת: הצד השני, ורוד */
+  --c-bubble-me: #A9BFE6;     /* מסגרת: אני, כחול */
+
+  /* חדרים: רקע + טקסט כהה מאותו גוון */
+  --c-hobby: #E5D8EC;  --c-hobby-ink: #4A3B5C;
+  --c-food: #FFE9E6;   --c-food-ink: #7A3E38;
+  --c-sport: #CFF7F6;  --c-sport-ink: #1D5552;
+  --c-series: #C9D7F0; --c-series-ink: #2B4270;
+
+  /* משמעות */
+  --c-green: #E0F5DF;  --c-green-ink: #2F5A33;
+  --c-red: #F5BABA;    --c-red-ink: #7A2424;
+  --c-online: #4E9A5B;
+  --c-focus: #7B6A96;
+
+  /* טיפוגרפיה */
+  --font: 'Rubik', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+  --fs-xs: 12px; --fs-sm: 13px; --fs-md: 15px; --fs-lg: 18px; --fs-xl: 24px; --fs-2xl: 30px;
+
+  /* ריווח ופינות */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px;
+  --r-card: 18px; --r-lg: 24px; --r-pill: 999px;
+  --shadow: 0 6px 24px rgba(46, 42, 53, 0.08);
+
+  /* גדלים */
+  --rail-w: 64px;
+  --side-w: 300px;
+}

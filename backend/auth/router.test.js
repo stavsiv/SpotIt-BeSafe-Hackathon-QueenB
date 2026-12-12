@@ -24,6 +24,7 @@ function memoryUsers() {
     findById: async id => rows.find(r => r.id === id) ?? null,
     updateNickname: async (id, n) => rows.some(r => r.nickname === n && r.id !== id) ? { error: 'nickname_taken' }
       : (Object.assign(rows.find(r => r.id === id), { nickname: n }), { user: rows.find(r => r.id === id) }),
+    updateAvatar: async (id, a) => (Object.assign(rows.find(r => r.id === id), { avatar: a }), { user: rows.find(r => r.id === id) }),
     touchLastLogin: async () => {} };
 }
 
@@ -56,7 +57,7 @@ test('register, login, me, nickname change and logout', async t => {
 
   const reg = await call('POST', '/api/auth/register', { body: student });
   assert.equal(reg.status, 201);
-  assert.deepEqual(reg.body.user, { publicRef: 'U-TEST0', nickname: 'נועה_ספורט', role: 'student', ageBand: '12-13', consentStatus: 'granted' });
+  assert.deepEqual(reg.body.user, { publicRef: 'U-TEST0', nickname: 'נועה_ספורט', role: 'student', ageBand: '12-13', consentStatus: 'granted', avatar: null });
   assert.match(reg.setCookie, /HttpOnly/i);
   assert.match(reg.setCookie, /SameSite=Lax/i);
   assert.notEqual(users.rows[0].password_hash, student.password);
@@ -83,6 +84,10 @@ test('register, login, me, nickname change and logout', async t => {
 
   await call('POST', '/api/auth/register', { body: { ...student, email: 'maya@example.com', nickname: 'מאיה' } });
   assert.equal((await call('PATCH', '/api/auth/me/nickname', { cookie, body: { nickname: 'מאיה' } })).body.error, 'nickname_taken');
+
+  assert.equal((await call('PATCH', '/api/auth/me/avatar', { cookie, body: { avatar: 'gaming' } })).body.user.avatar, 'gaming');
+  assert.equal((await call('PATCH', '/api/auth/me/avatar', { cookie, body: { avatar: 'https://evil.example/x.png' } })).body.error, 'invalid_avatar');
+  assert.equal((await call('PATCH', '/api/auth/me/avatar', { cookie, body: { avatar: null } })).body.user.avatar, null);
 
   const out = await call('POST', '/api/auth/logout', { cookie, body: {} });
   assert.equal(out.status, 204);

@@ -1,0 +1,46 @@
+*, *::before, *::after { box-sizing: border-box; }
+html, body, #root { height: 100%; }
+body { margin: 0; font-family: var(--font); font-size: var(--fs-md); color: var(--c-ink); background: var(--c-bg); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { margin: 0; font-weight: 600; line-height: 1.25; }
+p { margin: 0; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: var(--c-accent-strong); }
+:focus-visible { outline: 3px solid var(--c-focus); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* כפתורים */
+.btn { border: 0; border-radius: var(--r-pill); padding: 10px 20px; font-weight: 500; font-size: var(--fs-md); display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.btn-primary { background: var(--c-ink); color: var(--c-on-ink); }
+.btn-primary:hover { background: #45404E; }
+.btn-soft { background: var(--c-hobby); color: var(--c-hobby-ink); }
+.btn-ghost { background: transparent; border: 1.5px solid var(--c-line); }
+.btn-ghost:hover { background: var(--c-side); }
+.btn-danger { background: var(--c-red); color: var(--c-red-ink); }
+.btn-danger-outline { background: transparent; border: 1.5px solid var(--c-red); color: var(--c-red-ink); }
+.btn-sm { padding: 6px 14px; font-size: var(--fs-sm); }
+.btn:disabled { opacity: .6; cursor: default; }
+.icon-btn { width: 42px; height: 42px; border-radius: 50%; border: 0; display: inline-flex; align-items: center; justify-content: center; background: transparent; color: inherit; flex: none; }
+
+/* טפסים */
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: var(--fs-sm); font-weight: 500; }
+.input { width: 100%; border: 1.5px solid var(--c-line); border-radius: 14px; padding: 11px 14px; background: #fff; }
+.input:focus { border-color: var(--c-accent-strong); outline: none; box-shadow: 0 0 0 3px var(--c-hobby); }
+.input[aria-invalid="true"] { border-color: #C46A6A; }
+.field-error { color: var(--c-red-ink); font-size: var(--fs-xs); }
+.hint { color: var(--c-ink-soft); font-size: var(--fs-xs); }
+.alert { border-radius: 14px; padding: 10px 14px; font-size: var(--fs-sm); }
+.alert-error { background: #FCE3E3; color: var(--c-red-ink); }
+.alert-info { background: var(--c-hobby); color: var(--c-hobby-ink); }
+
+/* כרטיס */
+.card { background: var(--c-surface); border-radius: var(--r-card); border: 1px solid var(--c-line); }
+
+/* אווטאר */
+.avatar { width: 38px; height: 38px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 600; position: relative; flex: none; }
+.avatar .online { position: absolute; bottom: 0; left: 0; width: 11px; height: 11px; border-radius: 50%; background: var(--c-online); border: 2px solid #fff; }
+
+/* דיאלוג */
+dialog.modal { border: 0; border-radius: var(--r-lg); padding: var(--sp-5); width: min(440px, calc(100vw - 32px)); box-shadow: var(--shadow); color: var(--c-ink); }
+dialog.modal::backdrop { background: rgba(46, 42, 53, .35); }

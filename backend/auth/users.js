@@ -1,8 +1,8 @@
 // גישה לטבלת users. כל השאילתות עם פרמטרים.
 const { publicRef } = require('./validation');
 
-const PUBLIC = 'id, public_ref, nickname, role, age_band, consent_status';
-const toPublic = u => u && ({ publicRef: u.public_ref, nickname: u.nickname, role: u.role, ageBand: u.age_band, consentStatus: u.consent_status });
+const PUBLIC = 'id, public_ref, nickname, role, age_band, consent_status, avatar';
+const toPublic = u => u && ({ publicRef: u.public_ref, nickname: u.nickname, role: u.role, ageBand: u.age_band, consentStatus: u.consent_status, avatar: u.avatar ?? null });
 
 // 23505 = הפרת UNIQUE. מחזירים איזה שדה תפוס לפי שם האילוץ.
 function uniqueField(error) {
@@ -51,6 +51,10 @@ function createUserRepository(pool) {
         if (uniqueField(error) === 'nickname') return { error: 'nickname_taken' };
         throw error;
       }
+    },
+    async updateAvatar(id, avatar) {
+      const { rows } = await pool.query(`UPDATE users SET avatar = $2 WHERE id = $1 RETURNING ${PUBLIC}`, [id, avatar]);
+      return rows[0] ? { user: rows[0] } : { error: 'not_found' };
     },
     async touchLastLogin(id) {
       await pool.query('UPDATE users SET last_login_at = now() WHERE id = $1', [id]);
