@@ -1,4 +1,4 @@
-import { IconLifebuoy } from '@tabler/icons-react';
+import { IconShieldHeart } from '@tabler/icons-react';
 import { useState } from 'react';
 import { he } from '../i18n/he';
 import HelpDialog from './HelpDialog';
@@ -11,7 +11,7 @@ export default function AuthLayout({ title, children }) {
     <div className="auth">
       <header className="auth-top">
         <span className="brand">{he.appName}<span className="brand-dot" aria-hidden="true" /></span>
-        <button className="btn btn-danger-outline btn-sm" onClick={() => setHelp(true)}><IconLifebuoy size={18} />{he.nav.help}</button>
+        <button className="btn btn-danger-outline btn-sm" onClick={() => setHelp(true)}><IconShieldHeart size={18} />{he.nav.help}</button>
       </header>
       <div className="auth-body">
         <aside className="auth-intro">

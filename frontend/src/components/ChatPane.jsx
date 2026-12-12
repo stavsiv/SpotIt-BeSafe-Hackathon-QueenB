@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { IconMenu2, IconSend2, IconLifebuoy, IconMessageCircle, IconVolume, IconVolumeOff, IconInfoCircle } from '@tabler/icons-react';
+import { IconMenu2, IconSend2, IconShieldHeart, IconMessageCircle, IconVolume, IconVolumeOff, IconInfoCircle } from '@tabler/icons-react';
 import { he } from '../i18n/he';
 import { topicOf } from '../lib/topics';
 import Avatar from './Avatar';
@@ -40,7 +40,7 @@ export default function ChatPane({ chat, typing, demo, busy, sound, onSend, onFi
         <button className="icon-btn soft only-mobile" onClick={sound.toggle} aria-label={sound.enabled ? he.nav.soundOn : he.nav.soundOff}>
           {sound.enabled ? <IconVolume size={20} /> : <IconVolumeOff size={20} />}
         </button>
-        <button className="btn btn-danger-outline btn-sm help-pill" onClick={onHelp}><IconLifebuoy size={18} />{he.nav.help}</button>
+        <button className="btn btn-danger-outline btn-sm help-pill" onClick={onHelp}><IconShieldHeart size={18} />{he.nav.help}</button>
       </header>
 
       {demo && <div className="demo-bar" role="note"><IconInfoCircle size={16} aria-hidden="true" />{he.chat.demo}</div>}

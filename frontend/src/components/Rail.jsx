@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { IconHash, IconVolume, IconVolumeOff, IconUser, IconLayoutDashboard, IconLifebuoy, IconLogout } from '@tabler/icons-react';
+import { IconHash, IconVolume, IconVolumeOff, IconUser, IconLayoutDashboard, IconShieldHeart, IconLogout } from '@tabler/icons-react';
 import { he } from '../i18n/he';
 import { useAuth } from '../context/AuthContext';
 import Avatar from './Avatar';
@@ -21,7 +21,7 @@ export default function Rail({ sound, onRooms, onProfile, onHelp }) {
         : item(he.nav.profile, IconUser, onProfile)}
       {user?.role === 'operator' && item(he.nav.operator, IconLayoutDashboard, () => navigate('/operator'))}
       <span className="rail-spacer" />
-      {item(he.nav.help, IconLifebuoy, onHelp, 'is-help')}
+      {item(he.nav.help, IconShieldHeart, onHelp, 'is-help')}
       {item(he.nav.logout, IconLogout, () => logout().then(() => navigate('/login')))}
     </nav>
   );
