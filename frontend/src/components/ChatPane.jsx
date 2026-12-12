@@ -3,18 +3,24 @@ import { IconMenu2, IconSend2, IconShieldHeart, IconMessageCircle, IconVolume, I
 import { he } from '../i18n/he';
 import { topicOf } from '../lib/topics';
 import Avatar from './Avatar';
+import SummaryView from './SummaryView';
 import { agentAvatar } from '../lib/avatars';
 import { useAuth } from '../context/AuthContext';
 
 // חלון הצ'אט. טקסט ההודעות נמצא רק ב-state של React ולא נשמר בשום מקום.
-export default function ChatPane({ chat, typing, demo, busy, sound, onSend, onFinish, onNewChat, onOpenMenu, onHelp }) {
+export default function ChatPane({ chat, typing, demo, busy, sound, onSend, onFinish, onNewChat, onRooms, onOpenMenu, onHelp }) {
   const { user } = useAuth();
   const [draft, setDraft] = useState('');
   const endRef = useRef(null);
   const inputRef = useRef(null);
   const live = chat && !chat.ended;
 
-  useEffect(() => { endRef.current?.scrollIntoView({ block: 'end', behavior: 'smooth' }); }, [chat?.messages.length, typing, chat?.result]);
+  useEffect(() => {
+    // כשמגיע סיכום, גוללים לתחילתו; אחרת לסוף השיחה.
+    const summary = chat?.result?.full && document.querySelector('.summary');
+    if (summary) summary.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    else endRef.current?.scrollIntoView({ block: 'end', behavior: 'smooth' });
+  }, [chat?.messages.length, typing, chat?.result]);
   useEffect(() => { if (live) inputRef.current?.focus(); }, [chat?.id, live]);
 
   function submit(text) {
@@ -33,7 +39,7 @@ export default function ChatPane({ chat, typing, demo, busy, sound, onSend, onFi
             <Avatar name={chat.agent.name} avatar={agentAvatar(chat.agent.id, user.avatar)} online={!chat.ended} size={42} />
             <div className="chat-who">
               <div className="chat-name">{chat.agent.name}</div>
-              <div className="chat-status">{chat.ended ? he.chat.stopped : `${he.chat.online} · # ${topicOf(chat.room).name}`}</div>
+              <div className="chat-status">{chat.ended ? (chat.result?.full ? he.chat.ended : he.chat.stopped) : `${he.chat.online} · # ${topicOf(chat.room).name}`}</div>
             </div>
           </>
         ) : <div className="chat-who"><div className="chat-name">{he.appName}</div></div>}
@@ -67,7 +73,8 @@ export default function ChatPane({ chat, typing, demo, busy, sound, onSend, onFi
               </div>
             ))}
             {typing && <div className="typing" role="status"><span className="dots" aria-hidden="true"><i /><i /><i /></span>{he.chat.typing(chat.agent.name)}</div>}
-            {chat.result && (
+            {chat.result?.full && <SummaryView chat={chat} onNewChat={onNewChat} onRooms={onRooms} />}
+            {chat.result && !chat.result.full && (
               <div className="result card" role="status">
                 <h3>{chat.result.title}</h3>
                 <p>{chat.result.text}</p>

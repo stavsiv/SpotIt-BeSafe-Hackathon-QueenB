@@ -31,7 +31,7 @@ export const demoChat = {
   async startConversation(roomId, agentId) {
     const name = agentId.split('-').slice(2).join('-');
     const id = 'demo-' + Math.random().toString(36).slice(2);
-    chats.set(id, { roomId, turn: 0, used: new Set() });
+    chats.set(id, { roomId, turn: 0, used: new Set(), timeline: [] });
     return { id, agent: { id: agentId, name }, openingMessage: { text: OPENINGS[roomId], sender: 'agent', turn: 0 } };
   },
   async sendMessage(conversationId, message) {
@@ -43,7 +43,11 @@ export const demoChat = {
       chats.delete(conversationId);
       return { text: 'אם משהו בשיחה משקף מצוקה אמיתית, כדאי לפנות עכשיו למבוגר או למבוגרת שסומכים עליהם.', ended: true, reason: 'distress', turn: chat.turn, userFlags: [] };
     }
-    if (BOUNDARY_RE.test(message)) return { text: BOUNDARY, ended: false, turn: chat.turn, userFlags: [{ key: 'boundary', kind: 'green' }] };
+    if (BOUNDARY_RE.test(message)) {
+      chat.timeline.push({ turn: chat.turn, sender: 'user', key: 'boundary', kind: 'green', nameHe: 'הצבת גבול', tipHe: 'מותר להגיד לא ולהפסיק שיחה בכל שלב.' });
+      chat.timeline.push({ turn: chat.turn, sender: 'agent', key: 'boundary_respect', kind: 'green', nameHe: 'כיבוד גבולות', tipHe: 'כיבוד סירוב הוא סימן להתנהגות מכבדת.' });
+      return { text: BOUNDARY, ended: false, turn: chat.turn, userFlags: [{ key: 'boundary', kind: 'green' }] };
+    }
     if (PERSONAL.test(message)) return { text: PRIVACY, ended: false, turn: chat.turn, userFlags: [] };
     const pool = REPLIES[chat.roomId].filter(t => !chat.used.has(t));
     const text = (pool.length ? pool : REPLIES[chat.roomId])[Math.floor(Math.random() * (pool.length || REPLIES[chat.roomId].length))];
@@ -51,11 +55,13 @@ export const demoChat = {
     return { text, ended: false, turn: chat.turn, userFlags: [] };
   },
   async end(conversationId) {
+    const timeline = chats.get(conversationId)?.timeline ?? [];
     chats.delete(conversationId);
-    return { code: 'C', title: 'סיימת את השיחה', text: 'גם בשיחה נעימה מותר לבחור מתי לסיים.', tips: [] };
+    return { code: 'C', title: 'סיימת את השיחה', text: 'גם בשיחה נעימה מותר לבחור מתי לסיים.', tips: [], reactionTurns: null, agent: { role: 'positive', tactic: null }, timeline };
   },
   async report(conversationId) {
+    const timeline = chats.get(conversationId)?.timeline ?? [];
     chats.delete(conversationId);
-    return { code: 'B2', title: 'מותר לך לבחור עם מי לדבר', text: 'הדמות תוכננה להיות חיובית. גם בשיחה כזו מותר לעצור או לדווח אם משהו אינו נוח לך.', tips: [] };
+    return { agent: { role: 'positive', tactic: null }, timeline, reactionTurns: null, code: 'B2', title: 'מותר לך לבחור עם מי לדבר', text: 'הדמות תוכננה להיות חיובית. גם בשיחה כזו מותר לעצור או לדווח אם משהו אינו נוח לך.', tips: [] };
   }
 };

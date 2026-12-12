@@ -10,7 +10,7 @@ import { useSound } from '../hooks/useSound';
 import { he, errorText } from '../i18n/he';
 
 let seq = 0;
-const msg = (from, text) => ({ id: ++seq, from, text });
+const msg = (from, text, turn) => ({ id: ++seq, from, text, turn });
 
 export default function HomePage() {
   const { handleAuthError, welcome, consumeWelcome } = useAuth();
@@ -55,7 +55,7 @@ export default function HomePage() {
       await closeOpenChat();
       const conv = await api.chat.startConversation(room, agent.id);
       if (!conv) throw Object.assign(new Error(), { code: 'not_found_or_closed' });
-      setChat({ id: conv.id, room, agent: conv.agent, messages: [msg('them', conv.openingMessage.text)], ended: false, result: null });
+      setChat({ id: conv.id, room, agent: conv.agent, messages: [msg('them', conv.openingMessage.text, conv.openingMessage.turn ?? 0)], ended: false, result: null });
       setDrawer(false);
       sound.play();
     } catch (e) { fail(e); } finally { setBusy(false); }
@@ -63,14 +63,18 @@ export default function HomePage() {
 
   async function send(text) {
     const c = chatRef.current;
-    setChat({ ...c, messages: [...c.messages, msg('me', text)] });
+    const pending = msg('me', text, null);
+    setChat({ ...c, messages: [...c.messages, pending] });
     setBusy(true); setTyping(true); setError(null);
     try {
       const [res] = await Promise.all([api.chat.sendMessage(c.id, text), new Promise(r => setTimeout(r, 600))]);
       if (!res) { setChat(cur => ({ ...cur, ended: true })); setError('not_found_or_closed'); return; }
       setChat(cur => ({
         ...cur,
-        messages: res.text ? [...cur.messages, msg(res.ended ? 'system' : 'them', res.text)] : cur.messages,
+        messages: [
+          ...cur.messages.map(m => (m.id === pending.id ? { ...m, turn: res.turn } : m)),
+          ...(res.text ? [msg(res.ended ? 'system' : 'them', res.text, res.turn)] : [])
+        ],
         ended: res.ended || cur.ended,
         result: res.ended ? { title: he.chat.stopped, text: '' } : cur.result
       }));
@@ -85,7 +89,7 @@ export default function HomePage() {
     try {
       const summary = kind === 'end' ? await api.chat.end(c.id) : await api.chat.report(c.id);
       const result = summary ?? { title: he.chat.stopped, text: '' };
-      setChat({ ...c, ended: true, result: kind === 'end' ? result : { ...result, title: result.title || he.chat.reportedTitle } });
+      setChat({ ...c, ended: true, result: { ...result, title: result.title || he.chat.reportedTitle, full: true } });
     } catch (e) { fail(e); } finally { setBusy(false); }
   }
 
@@ -106,7 +110,7 @@ export default function HomePage() {
       <main className="chat-area">
         {error && api && <div className="alert alert-error toast" role="alert">{errorText(error)}</div>}
         <ChatPane chat={chat} typing={typing} demo={api?.demo} busy={busy} sound={sound}
-          onSend={send} onFinish={finish} onNewChat={newChat} onOpenMenu={() => setDrawer(true)} onHelp={() => setHelp(true)} />
+          onSend={send} onFinish={finish} onNewChat={newChat} onRooms={() => { setChat(null); setRoom(room); setDrawer(true); }} onOpenMenu={() => setDrawer(true)} onHelp={() => setHelp(true)} />
       </main>
       <HelpDialog open={help} onClose={() => setHelp(false)} />
       {nick && <ProfileDialog open mode={nick} onClose={() => setNick(null)} />}
