@@ -36,6 +36,15 @@ const draftResponses=Object.entries(drafts).flatMap(([topic,groups])=>[
 ]);
 // Neutral dialogue for fictional scenario characters; independently reviewed IDs.
 draftResponses.push(...draftResponses.filter(c=>c.topic!=='body'&&c.interest==='general').map(c=>({...c,id:'scenario_'+c.id,role:'harmful',reviewed:false})));
+// Explicit preference replies remain subject to the same review gate.
+const preferenceReplies={
+ food:['אני אוהבת פסטה ורטבים :)','אני יותר בקטע של קינוחים ושוקולד.','אני אוהבת לאפות עוגות.'],
+ series:['אני אוהב קומדיות!','אני אוהבת סדרות הרפתקאות.','אני אוהב אנימציה.'],
+ sport:['אני אוהב כדורסל!','אני אוהב שחייה.','אני אוהב כדורגל.'],
+ hobby:['אני אוהבת לצייר בצבעי מים.','אני אוהבת פופ ומוזיקה קצבית :)','אני אוהבת לצלם נופים.']
+};
+const preferenceValues={food:['פסטה ורטבים','קינוחים ושוקולד','אפיית עוגות'],series:['קומדיות','סדרות הרפתקאות','אנימציה'],sport:['כדורסל','שחייה','כדורגל'],hobby:['ציור בצבעי מים','פופ ומוזיקה קצבית','צילום נופים']};
+for(const [topic,texts] of Object.entries(preferenceReplies))texts.forEach((text,i)=>draftResponses.push({id:topic+'_preference_'+i,topic,role:'positive',intent:'general',interest:'general',level:0,text,preference:preferenceValues[topic][i],reviewed:false}));
 function createContentCatalog({approvedResponses=[]}={}) {
   if(!Array.isArray(approvedResponses)) throw new TypeError('Approved catalog required');
   const entries=approvedResponses.filter(c=>c.reviewed===true).map(c=>Object.freeze({...c}));
