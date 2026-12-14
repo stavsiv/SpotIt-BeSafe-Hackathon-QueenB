@@ -58,8 +58,10 @@ function createEngine({ pool, openai, contentCatalog, memory=createMemory(), rev
         result = postCheck({decision,reply,approvedCandidates:candidates,agent});
         if(result.action==='reply'&&agent.role==='positive'&&decision.intent==='general'&&typeof openai.generatePositive==='function'){
           const userText=syntheticContext(message,userId);
+          if(process.env.SYNTHETIC_CHAT_DEBUG==='true'&&process.env.SYNTHETIC_CHAT_ENABLED==='true')console.info('[synthetic-chat]',{accountMatch:String(userId)===process.env.SYNTHETIC_CHAT_USER_ID,contextAccepted:!!userText,historyTurns:userText?(memory.history?.(conversationId)??[]).filter(x=>typeof x.userText==='string').length:0});
           if(userText&&rememberedContext)rememberedContext.userText=userText;
           const generated=await openai.generatePositive({userText,agent,interest,detail:classifyDetail(agent.topic,message),question,preference,previousReply:memory.previousReply?.(conversationId)??profileFor(chat.topic,chat.display_name)?.opening,history:(memory.history?.(conversationId)??[]).map(({userText:prior,...rest})=>userText?{...rest,userText:prior}:rest)});
+          if(process.env.SYNTHETIC_CHAT_DEBUG==='true'&&userText)console.info('[synthetic-chat] generation',{returned:!!generated});
           if(generated&&!inspectMessage(generated.text).stop&&!inspectMessage(generated.text).flags.length){
             const generatedFlags=await repo.detectFlags(generated.text);
             if(!generatedFlags.some(f=>f.kind==='red'||f.kind==='safety'))result={action:'reply',...generated};
