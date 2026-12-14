@@ -34,6 +34,8 @@ const draftResponses=Object.entries(drafts).flatMap(([topic,groups])=>[
   {id:topic+'_boundary',topic,role:'positive',intent:'boundary',interest:'general',level:0,text:'ברור, אין בעיה. אפשר לעצור או לדבר על משהו אחר.',reviewed:false},
   {id:topic+'_privacy',topic,role:'positive',intent:'personal_info',interest:'general',level:0,text:'אין צורך לשתף פרטים אישיים כאן. אפשר לדבר על הנושא בלי זה.',reviewed:false}
 ]);
+// Neutral dialogue for fictional scenario characters; independently reviewed IDs.
+draftResponses.push(...draftResponses.filter(c=>c.topic!=='body'&&c.interest==='general').map(c=>({...c,id:'scenario_'+c.id,role:'harmful',reviewed:false})));
 function createContentCatalog({approvedResponses=[]}={}) {
   if(!Array.isArray(approvedResponses)) throw new TypeError('Approved catalog required');
   const entries=approvedResponses.filter(c=>c.reviewed===true).map(c=>Object.freeze({...c}));
