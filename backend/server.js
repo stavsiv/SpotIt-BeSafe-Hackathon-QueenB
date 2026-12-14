@@ -1,3 +1,4 @@
+const {loadReviewConfig}=require('./chat_engine/review-config');
 const express = require('express');
 const cookieParser = require('cookie-parser');
 const { createChatRouter } = require('./chat_engine/api');
@@ -12,7 +13,7 @@ const { createAuthRouter } = require('./auth/router');
 const { createOperatorRouter } = require('./operator/router');
 
 // auth = { authenticate, authRouter, operatorRouter }, נבנה ב-createAuth.
-function createApp({pool, openai, contentCatalog, auth} = {}) {
+function createApp({pool, openai, contentCatalog, auth, reviewedTactics=[]} = {}) {
   const app = express();
   app.disable('x-powered-by');
   const authenticate = auth?.authenticate;
@@ -27,7 +28,7 @@ function createApp({pool, openai, contentCatalog, auth} = {}) {
   } else {
     app.use(['/api/auth','/api/operator'],(req,res)=>res.status(503).json({error:'auth_not_configured'}));
   }
-  if (ready) app.use('/api',createChatRouter({pool,openai,contentCatalog,authenticate}));
+  if (ready) app.use('/api',createChatRouter({pool,openai,contentCatalog,authenticate,reviewedTactics}));
   else app.use('/api',(req,res)=>res.status(503).json({error:'chat_not_configured'}));
   app.use((req,res)=>res.status(404).json({error:'not_found'}));
   app.use((err,req,res,next)=>{if(res.headersSent)return next(err);res.status(500).json({error:'internal_error'});});
@@ -45,7 +46,7 @@ function createAuth({pool, env = process.env, passwords = createPasswords()}) {
   };
 }
 
-function start({env=process.env,approvedResponses=[]}={}) {
+function start({env=process.env,approvedResponses=[],reviewedTactics=[]}={}) {
   const port=Number(env.PORT || 3000);
   if(!Number.isInteger(port)||port<1||port>65535)throw new Error('Invalid PORT');
   const pool=env.DATABASE_URL?createPool(env):undefined;
@@ -53,13 +54,13 @@ function start({env=process.env,approvedResponses=[]}={}) {
   const auth=pool&&env.JWT_SECRET?createAuth({pool,env}):undefined;
   if(!auth)console.warn('Auth disabled: DATABASE_URL and JWT_SECRET (32+ characters) are required');
   const chatConfigured=Boolean(auth && env.OPENAI_API_KEY && env.OPENAI_MODEL && approvedResponses.some(c=>c.reviewed===true));
-  const app=createApp({pool,openai:chatConfigured?fromEnvironment(env):undefined,contentCatalog:chatConfigured?createContentCatalog({approvedResponses}):undefined,auth});
+  const app=createApp({pool,openai:chatConfigured?fromEnvironment(env):undefined,contentCatalog:chatConfigured?createContentCatalog({approvedResponses}):undefined,auth,reviewedTactics});
   const server=app.listen(port,'127.0.0.1',()=>console.log('SpotIt listening on http://127.0.0.1:'+port));
   server.on('close',()=>{if(pool)pool.end().catch(()=>{});});
   return server;
 }
 if(require.main===module){
   require('dotenv').config({path:require('path').join(__dirname,'.env'),quiet:true});
-  start();
+  start(loadReviewConfig(process.env.CONTENT_REVIEW_FILE));
 }
 module.exports={createApp,createAuth,start};
