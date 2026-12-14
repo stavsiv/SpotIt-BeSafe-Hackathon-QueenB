@@ -1,5 +1,4 @@
-import { api, ApiError } from './client';
-import { demoChat } from './demoChat';
+import { api } from './client';
 
 // הצ'אט האמיתי, לפי backend/chat_engine/API.md.
 const liveChat = {
@@ -11,13 +10,8 @@ const liveChat = {
   report: id => api(`/conversations/${id}/report`, { method: 'POST' })
 };
 
-// בודק פעם אחת אם הצ'אט בשרת זמין. אם השרת מחזיר 503, עוברים למצב הדגמה.
+// Live API only: never substitute simulated conversations for server errors.
 export async function connectChat() {
-  try {
-    const rooms = await liveChat.listRooms();
-    return { chat: liveChat, demo: false, rooms };
-  } catch (e) {
-    if (e instanceof ApiError && e.status === 503) return { chat: demoChat, demo: true, rooms: await demoChat.listRooms() };
-    throw e;
-  }
+  const rooms = await liveChat.listRooms();
+  return { chat: liveChat, demo: false, rooms };
 }
