@@ -27,10 +27,10 @@ function createChatRouter({ pool, openai, contentCatalog, authenticate, reviewed
   });
   router.use(express.json({limit:'16kb',strict:true}));
   const writeLimit = rateLimit({windowMs:60000,limit:20,keyGenerator:req=>req.user.id,standardHeaders:true,legacyHeaders:false});
-  router.get('/rooms',wrap(async(req,res)=>respond(res,await rooms.listRooms())));
+  router.get('/rooms',wrap(async(req,res)=>respond(res,await rooms.listRooms(req.user.id))));
   router.get('/rooms/:id/agents',wrap(async(req,res)=>{
     if (!topic(req.params.id)) return invalid(res);
-    return respond(res,await rooms.listRoomAgents(req.params.id));
+    return respond(res,await rooms.listRoomAgents(req.params.id,req.user.id));
   }));
   router.post('/conversations',writeLimit,wrap(async(req,res)=>{
     const {roomId,agentId}=req.body??{};
