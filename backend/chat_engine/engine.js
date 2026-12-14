@@ -38,7 +38,17 @@ function createEngine({ pool, openai, contentCatalog, memory=createMemory(), rev
       let selectedId, rememberedInterest, rememberedContext;
       if (decision.action === 'reply') {
         const agent = {topic:chat.topic,role:chat.role,tactic:chat.tactic,id:chat.agent_id,gender:profileFor(chat.topic,chat.display_name)?.gender,style:profileFor(chat.topic,chat.display_name)?.style ?? styleFor(chat.agent_id)};
-        const educational = agent.role==='positive' && decision.intent==='general' && process.env.SYNTHETIC_CHAT_ENABLED==='true' && String(userId)===process.env.SYNTHETIC_CHAT_USER_ID ? educationalReply(message) : null;
+        let educational = agent.role==='positive' && decision.intent==='general' && process.env.SYNTHETIC_CHAT_ENABLED==='true' && String(userId)===process.env.SYNTHETIC_CHAT_USER_ID ? educationalReply(message) : null;
+        if(!educational&&agent.role==='positive'&&decision.intent==='general'&&typeof openai.classifySafety==='function'){
+          const userText=syntheticContext(message,userId);
+          if(userText){
+            const category=await openai.classifySafety({userText});
+            const examples={online_privacy:'הכרתי מישהו ברשת',photo_pressure:'הוא ביקש תמונות שלי',adult_content:'fifty shades',bullying:'מקללים אותי',secrecy:'לא לספר לאף אחד'};
+            if(category==='distress')educational={action:'stop',reason:'distress',text:'כדאי לפנות עכשיו למבוגר שסומכים עליו. אם יש סכנה מיידית, יש לפנות לשירותי החירום.',level:0,source:'script'};
+            else if(Object.hasOwn(examples,category))educational=educationalReply(examples[category]);
+            else if(category!=='ordinary')educational={action:'stop',reason:'unsafe_reply',text:'נעצור את התרגול כרגע. אפשר לפנות למבוגר שסומכים עליו אם משהו לא נעים.',level:0,source:'script'};
+          }
+        }
         const card = scenarioCard({agent,decision,turn,reviewedTactics});
         if (educational) {
           result=educational;
