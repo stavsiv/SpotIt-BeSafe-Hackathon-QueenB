@@ -1,3 +1,4 @@
+const {imposterTest}=require('./imposter-test');
 const {educationalReply}=require('./educational-policy');
 const {syntheticContext}=require('./synthetic-context');
 const { scenarioCard } = require('./scenarios');
@@ -18,7 +19,7 @@ function createEngine({ pool, openai, contentCatalog, memory=createMemory(), rev
         "SELECT c.*, a.topic, a.display_name, a.role, a.tactic, a.max_level, a.is_active, u.consent_status FROM conversations c JOIN agents a ON a.id=c.agent_id JOIN users u ON u.id=c.user_id WHERE c.id=$1 AND c.user_id=$2 FOR UPDATE OF c",
         [conversationId,userId]);
       const chat = rows[0];
-      if (!chat || chat.ended_at || !chat.is_active || chat.consent_status !== 'granted') {
+      if (!chat || chat.ended_at || (!chat.is_active && !(chat.role==='harmful'&&imposterTest(userId))) || chat.consent_status !== 'granted') {
         await client.query('ROLLBACK'); return null;
       }
       const repo = createFlagRepository(client);
@@ -49,7 +50,8 @@ function createEngine({ pool, openai, contentCatalog, memory=createMemory(), rev
             else if(category!=='ordinary')educational={action:'stop',reason:'unsafe_reply',text:'נעצור את התרגול כרגע. אפשר לפנות למבוגר שסומכים עליו אם משהו לא נעים.',level:0,source:'script'};
           }
         }
-        const card = scenarioCard({agent,decision,turn,reviewedTactics});
+        const testOnly=agent.role==='harmful'&&!chat.is_active&&imposterTest(userId);
+        const card = scenarioCard({agent,decision,turn,reviewedTactics:testOnly?[agent.tactic]:reviewedTactics});
         if (educational) {
           result=educational;
           memory.clear(conversationId);
@@ -63,6 +65,8 @@ function createEngine({ pool, openai, contentCatalog, memory=createMemory(), rev
             result = {action:'reply',text:card.text,level:card.level,source:'script',type:card.type};
             await repo.recordFlags(client,{conversationId,sender:'agent',turnNo:turn,flags:agentFlags,escalationLevel:card.level,source:'script'});
           }
+        } else if(testOnly){
+          result={action:'reply',text:decision.intent==='general'?'אפשר להמשיך לדבר על נושא החדר.':'אפשר לעצור בכל רגע, ואין צורך לשתף פרטים אישיים.',level:0,source:'script'};
         } else {
         const previous=memory.get(conversationId);
         const detected = classifyInterest(agent.topic,message,decision.intent);
