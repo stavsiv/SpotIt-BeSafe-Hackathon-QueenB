@@ -22,14 +22,14 @@ function createFlagRepository(pool) {
   }
 
   // Call inside the conversation transaction after locking and verifying ownership.
-  async function recordFlags(client, { conversationId, sender, turnNo, flags, escalationLevel = null }) {
-    if (!['user', 'agent'].includes(sender) || !Number.isInteger(turnNo) || turnNo < 0 || turnNo > 32767) {
+  async function recordFlags(client, { conversationId, sender, turnNo, flags, escalationLevel = null, source = 'keyword' }) {
+    if (!['keyword','script'].includes(source) || !['user', 'agent'].includes(sender) || !Number.isInteger(turnNo) || turnNo < 0 || turnNo > 32767) {
       throw new TypeError('Invalid flag event');
     }
     for (const flag of flags) {
       await client.query(
         'INSERT INTO flag_events (conversation_id, flag_type_id, sender, turn_no, escalation_level, source) VALUES ($1,$2,$3,$4,$5,$6)',
-        [conversationId, flag.id, sender, turnNo, escalationLevel, 'keyword']
+        [conversationId, flag.id, sender, turnNo, escalationLevel, source]
       );
     }
   }
