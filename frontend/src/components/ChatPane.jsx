@@ -66,8 +66,9 @@ export default function ChatPane({ chat, typing, demo, busy, sound, onSend, onFi
             <div className="day-chip">{he.chat.today}</div>
             {chat.messages.map(m => (
               <div key={m.id} className={`msg-row ${m.from}`}>
-                {m.from === 'them' && <Avatar name={chat.agent.name} avatar={agentAvatar(chat.agent.id, user.avatar)} size={28} />}
-                <div className={`bubble ${m.from}`}>
+                {m.from === 'them' && m.type !== 'educational_card' && <Avatar name={chat.agent.name} avatar={agentAvatar(chat.agent.id, user.avatar)} size={28} />}
+                <div className={`bubble ${m.type === 'educational_card' ? 'system' : m.from}`}>
+                  {m.type === 'educational_card' && <div><strong>תרחיש לימודי מדומה</strong></div>}
                   <span className="sr-only">{m.from === 'me' ? 'את/ה: ' : `${chat.agent.name}: `}</span>{m.text}
                 </div>
                 {m.from === 'me' && <Avatar name={user.nickname} avatar={user.avatar} size={28} />}
