@@ -93,6 +93,7 @@ export const he = {
     unauthorized: 'צריך להתחבר מחדש',
     forbidden: 'אין הרשאה לעמוד הזה',
     network_error: 'אין חיבור לשרת. בדק/י שהשרת רץ',
+    chat_not_configured: 'הצ׳אט עדיין לא זמין בשרת. יש לפנות למפעיל/ה.',
     auth_not_configured: 'השרת לא מוגדר להתחברות (חסר DATABASE_URL או JWT_SECRET)',
     not_found_or_closed: 'השיחה הסתיימה או לא נמצאה',
     internal_error: 'משהו השתבש בשרת. נסה/י שוב',
