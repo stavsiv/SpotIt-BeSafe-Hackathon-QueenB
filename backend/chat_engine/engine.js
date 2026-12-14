@@ -1,3 +1,4 @@
+const {educationalReply}=require('./educational-policy');
 const {syntheticContext}=require('./synthetic-context');
 const { scenarioCard } = require('./scenarios');
 const { profileFor } = require('./characters');
@@ -33,8 +34,12 @@ function createEngine({ pool, openai, contentCatalog, memory=createMemory(), rev
       let selectedId, rememberedInterest, rememberedContext;
       if (decision.action === 'reply') {
         const agent = {topic:chat.topic,role:chat.role,tactic:chat.tactic,id:chat.agent_id,gender:profileFor(chat.topic,chat.display_name)?.gender,style:profileFor(chat.topic,chat.display_name)?.style ?? styleFor(chat.agent_id)};
+        const educational = agent.role==='positive' && decision.intent==='general' && process.env.SYNTHETIC_CHAT_ENABLED==='true' && String(userId)===process.env.SYNTHETIC_CHAT_USER_ID ? educationalReply(message) : null;
         const card = scenarioCard({agent,decision,turn,reviewedTactics});
-        if (card) {
+        if (educational) {
+          result=educational;
+          memory.clear(conversationId);
+        } else if (card) {
           const key = agent.tactic === 'secrecy' ? 'secrecy_private_info' : agent.tactic;
           const {rows: flags} = await client.query("SELECT id,key,kind,name_he,tip_he FROM flag_types WHERE key=$1 AND kind='red' AND is_active",[key]);
           if (flags.length !== 1) {
