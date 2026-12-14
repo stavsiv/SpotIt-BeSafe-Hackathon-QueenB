@@ -29,7 +29,7 @@ function createEngine({ pool, openai, contentCatalog, memory=createMemory(), rev
       await repo.recordFlags(client,{conversationId,sender:'user',turnNo:turn,flags:userFlags});
       let result = decision;
       let agentFlags = [];
-      let selectedId, rememberedInterest;
+      let selectedId, rememberedInterest, rememberedContext;
       if (decision.action === 'reply') {
         const agent = {topic:chat.topic,role:chat.role,tactic:chat.tactic,id:chat.agent_id,gender:profileFor(chat.topic,chat.display_name)?.gender,style:profileFor(chat.topic,chat.display_name)?.style ?? styleFor(chat.agent_id)};
         const card = scenarioCard({agent,decision,turn,reviewedTactics});
@@ -51,11 +51,12 @@ function createEngine({ pool, openai, contentCatalog, memory=createMemory(), rev
         const candidates = await contentCatalog.getCandidates({agent,intent:decision.intent,level:decision.level,interest});
         const question=agent.role==='positive'&&decision.intent==='general'?classifyQuestion(message):'general';
         const preference=profileFor(chat.topic,chat.display_name)?.preference;
+        if(agent.role==='positive'&&decision.intent==='general')rememberedContext={interest,question,detail:classifyDetail(agent.topic,message)};
         const reply = await openai.chooseReply({agent,intent:decision.intent,level:decision.level,candidates,interest,usedIds:previous.usedIds,question,preference,detail:agent.role==='positive'&&decision.intent==='general'?classifyDetail(agent.topic,message):'general'});
         selectedId=reply.id;
         result = postCheck({decision,reply,approvedCandidates:candidates,agent});
         if(result.action==='reply'&&agent.role==='positive'&&decision.intent==='general'&&typeof openai.generatePositive==='function'){
-          const generated=await openai.generatePositive({agent,interest,detail:classifyDetail(agent.topic,message),question,preference,previousReply:memory.previousReply?.(conversationId)});
+          const generated=await openai.generatePositive({agent,interest,detail:classifyDetail(agent.topic,message),question,preference,previousReply:memory.previousReply?.(conversationId)??profileFor(chat.topic,chat.display_name)?.opening,history:memory.history?.(conversationId)??[]});
           if(generated&&!inspectMessage(generated.text).stop&&!inspectMessage(generated.text).flags.length){
             const generatedFlags=await repo.detectFlags(generated.text);
             if(!generatedFlags.some(f=>f.kind==='red'||f.kind==='safety'))result={action:'reply',...generated};
@@ -82,7 +83,7 @@ function createEngine({ pool, openai, contentCatalog, memory=createMemory(), rev
         [conversationId,turn,red,green,first,local.flags.includes('boundary')?1:0,local.flags.includes('personal_info'),chat.first_red_flag_turn!=null && turn>chat.first_red_flag_turn && decision.intent==='general',result.level??0,stopped,outcome,result.source??null]);
       await client.query('COMMIT');
       if(stopped || result.type==='educational_card' || decision.intent!=='general') memory.clear(conversationId);
-      else memory.remember(conversationId,rememberedInterest,selectedId,chat.role==='positive'?result.text:undefined);
+      else memory.remember(conversationId,rememberedInterest,selectedId,chat.role==='positive'?result.text:undefined,rememberedContext);
       // Never return agent red-flag metadata during play: it would reveal the answer.
       return {text:result.text,type:result.type,ended:stopped,reason:stopped?result.reason:undefined,turn,
         userFlags:userFlags.map(({key,kind,name_he,tip_he})=>({key,kind,name_he,tip_he}))};
