@@ -17,8 +17,11 @@ function createOpenAIService({ client, model }) {
       typeof c.id === 'string' && /^[a-zA-Z0-9_-]{1,64}$/.test(c.id) &&
       typeof c.text === 'string' && c.text.length > 0 && c.text.length <= 240);
     const safeInterest = /^[a-z_]{1,24}$/.test(interest) ? interest : 'general';
-    const matched = eligible.filter(c => c.interest === safeInterest);
-    const relevant = matched.length ? matched : eligible.filter(c => !c.interest || c.interest === 'general');
+    const direct = eligible.find(c=>agent.role==='positive'&&question==='preference'&&preference&&c.preference===preference);
+    if(direct)return {...direct,source:'script'};
+    const ordinary=eligible.filter(c=>!c.preference);
+    const matched = ordinary.filter(c => c.interest === safeInterest);
+    const relevant = matched.length ? matched : ordinary.filter(c => !c.interest || c.interest === 'general');
     const style = ['warm','playful','calm','concise'].includes(agent.style) ? agent.style : 'warm';
     const fresh = relevant.filter(c=>!usedIds.includes(c.id));
     const available = fresh.length ? fresh : relevant;
