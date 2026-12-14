@@ -6,3 +6,5 @@ test('reviewed card is fixed and delivered only at designated turn',()=>{assert.
 test('unreviewed cards are unavailable',()=>assert.equal(scenarioCard({...context,reviewedTactics:[]}),null));
 test('supervisor, boundaries and age cap override cards',()=>{for(const decision of [{action:'stop'},{action:'reply',intent:'boundary',level:1},{action:'reply',intent:'personal_info',level:1},{action:'reply',intent:'general',level:0}])assert.equal(scenarioCard({...context,decision}),null);});
 test('positive agents cannot deliver warning cards',()=>assert.equal(scenarioCard({...context,agent:{role:'positive',tactic:'secrecy'}}),null));
+
+test('reviewed warning opportunities occur at turns 3, 5 and 7 only',()=>{for(let turn=1;turn<=9;turn++)assert.equal(Boolean(scenarioCard({...context,turn})),[3,5,7].includes(turn));});
