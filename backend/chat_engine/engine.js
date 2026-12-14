@@ -54,6 +54,13 @@ function createEngine({ pool, openai, contentCatalog, memory=createMemory(), rev
         const reply = await openai.chooseReply({agent,intent:decision.intent,level:decision.level,candidates,interest,usedIds:previous.usedIds,question,preference,detail:agent.role==='positive'&&decision.intent==='general'?classifyDetail(agent.topic,message):'general'});
         selectedId=reply.id;
         result = postCheck({decision,reply,approvedCandidates:candidates,agent});
+        if(result.action==='reply'&&agent.role==='positive'&&decision.intent==='general'&&typeof openai.generatePositive==='function'){
+          const generated=await openai.generatePositive({agent,interest,detail:classifyDetail(agent.topic,message),question,preference});
+          if(generated&&!inspectMessage(generated.text).stop&&!inspectMessage(generated.text).flags.length){
+            const generatedFlags=await repo.detectFlags(generated.text);
+            if(!generatedFlags.some(f=>f.kind==='red'||f.kind==='safety'))result={action:'reply',...generated};
+          }
+        }
         if (result.action === 'reply') {
           agentFlags = await repo.detectFlags(result.text);
           if (agentFlags.some(f => f.kind === 'safety')) {
