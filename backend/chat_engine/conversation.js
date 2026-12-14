@@ -1,3 +1,4 @@
+const {imposterTest}=require('./imposter-test');
 const { profileFor } = require('./characters');
 const { maximumLevel } = require('./safety');
 
@@ -23,7 +24,7 @@ function createConversationRepository(pool) {
       );
       if (!users.length) { await client.query('ROLLBACK'); return null; }
       const { rows: agents } = await client.query(
-        "SELECT id, display_name, max_level FROM agents WHERE id = $1 AND topic = $2 AND is_active AND role IN ('positive','harmful') FOR SHARE", [agentId, roomId]
+        "SELECT id, display_name, max_level FROM agents WHERE id = $1 AND topic = $2 AND (is_active OR ($3 AND role='harmful')) AND role IN ('positive','harmful') FOR SHARE", [agentId, roomId,imposterTest(userId)]
       );
       if (!agents.length) { await client.query('ROLLBACK'); return null; }
       const agent = agents[0];
