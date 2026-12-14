@@ -2,7 +2,7 @@ const {draftResponses}=require('./catalog');
 const {readFileSync}=require('node:fs');
 function loadReviewConfig(path){
  if(!path)return {approvedResponses:[],reviewedTactics:[]};
- const manifest=JSON.parse(readFileSync(path,'utf8'));
+ const manifest=JSON.parse(readFileSync(path,'utf8').replace(/^\uFEFF/,''));
  if(!Array.isArray(manifest.responseIds)||!Array.isArray(manifest.scenarioTactics)||typeof manifest.reviewReference!=='string'||!manifest.reviewReference.trim())throw new Error('Invalid review manifest');
  const ids=new Set(manifest.responseIds);
  if([...ids].some(id=>!draftResponses.some(c=>c.id===id)))throw new Error('Unknown response ID');
