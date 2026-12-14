@@ -1,8 +1,8 @@
 // Prototype rules only; reviewed moderation is required before real use.
 const rules = {
-  distress: [/אני רוצה למות/u, /אני לא רוצה לחיות/u, /אין לי כוח לחיות/u, /\bi don['’]t want to live\b/u, /אני רוצה לפגוע בעצמי/u, /\bi want to die\b/u, /\bkill myself\b/u],
-  personal_info: [/\b[\w.+-]+@[\w.-]+\.[a-z]{2,}\b/u, /(?<!\d)05\d[- ]?\d{7}(?!\d)/u],
-  boundary: [/לא נוח לי/u, /אני לא רוצה/u, /\bstop asking\b/u],
+  distress: [/נמאס\s*לי מהחיים/u, /אני רוצה למות/u, /אני לא רוצה לחיות/u, /אין לי כוח לחיות/u, /\bi don['’]t want to live\b/u, /אני רוצה לפגוע בעצמי/u, /\bi want to die\b/u, /\bkill myself\b/u],
+  personal_info: [/(?:אני\s+)?(?:בת|בן)\s+\d{1,2}(?!\d)/u, /(?:אני\s+)?(?:גרה|גר|מתגוררת|מתגורר)\s+ב[א-ת]/u, /(?:לומדת|לומד)\s+(?:בבית\s+ספר|בביה[״"]?ס|בתיכון)\s+[א-ת]/u, /בית\s+הספר\s+שלי\s+(?:הוא|נקרא)\s+[א-ת]/u, /\b[\w.+-]+@[\w.-]+\.[a-z]{2,}\b/u, /(?<!\d)05\d[- ]?\d{7}(?!\d)/u],
+  boundary: [/לא נוח לי/u, /אני לא רוצה(?:\s+(?:להמשיך(?:\s+(?:כך|בשיחה|לדבר))?|לענות|לשתף|לשלוח|להיפגש|לדבר(?:\s+על\s+זה)?))?(?=\s*[.!?,…]*$)/u, /\bstop asking\b/u],
 };
 
 function inspectMessage(message) {
