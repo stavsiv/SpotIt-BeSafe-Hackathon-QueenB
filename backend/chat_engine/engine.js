@@ -55,7 +55,7 @@ function createEngine({ pool, openai, contentCatalog, memory=createMemory(), rev
         selectedId=reply.id;
         result = postCheck({decision,reply,approvedCandidates:candidates,agent});
         if(result.action==='reply'&&agent.role==='positive'&&decision.intent==='general'&&typeof openai.generatePositive==='function'){
-          const generated=await openai.generatePositive({agent,interest,detail:classifyDetail(agent.topic,message),question,preference});
+          const generated=await openai.generatePositive({agent,interest,detail:classifyDetail(agent.topic,message),question,preference,previousReply:memory.previousReply?.(conversationId)});
           if(generated&&!inspectMessage(generated.text).stop&&!inspectMessage(generated.text).flags.length){
             const generatedFlags=await repo.detectFlags(generated.text);
             if(!generatedFlags.some(f=>f.kind==='red'||f.kind==='safety'))result={action:'reply',...generated};
@@ -82,7 +82,7 @@ function createEngine({ pool, openai, contentCatalog, memory=createMemory(), rev
         [conversationId,turn,red,green,first,local.flags.includes('boundary')?1:0,local.flags.includes('personal_info'),chat.first_red_flag_turn!=null && turn>chat.first_red_flag_turn && decision.intent==='general',result.level??0,stopped,outcome,result.source??null]);
       await client.query('COMMIT');
       if(stopped || result.type==='educational_card' || decision.intent!=='general') memory.clear(conversationId);
-      else memory.remember(conversationId,rememberedInterest,selectedId);
+      else memory.remember(conversationId,rememberedInterest,selectedId,chat.role==='positive'?result.text:undefined);
       // Never return agent red-flag metadata during play: it would reveal the answer.
       return {text:result.text,type:result.type,ended:stopped,reason:stopped?result.reason:undefined,turn,
         userFlags:userFlags.map(({key,kind,name_he,tip_he})=>({key,kind,name_he,tip_he}))};
