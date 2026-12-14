@@ -1,3 +1,4 @@
+const { profileFor } = require('./characters');
 const { maximumLevel } = require('./safety');
 
 const OPENINGS = Object.freeze({
@@ -34,7 +35,7 @@ function createConversationRepository(pool) {
         [userId, agent.id, age, limit]
       );
       await client.query('COMMIT');
-      return { id: rows[0].id, startedAt: rows[0].started_at, agent: { id: agent.id, name: agent.display_name }, openingMessage: { text: openingFor(roomId), sender: 'agent', turn: 0 } };
+      return { id: rows[0].id, startedAt: rows[0].started_at, agent: { id: agent.id, name: agent.display_name }, openingMessage: { text: (profileFor(roomId, agent.display_name)?.opening ?? openingFor(roomId)), sender: 'agent', turn: 0 } };
     } catch (error) {
       await client.query('ROLLBACK');
       throw error;
