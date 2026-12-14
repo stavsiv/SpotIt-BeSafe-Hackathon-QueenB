@@ -26,6 +26,7 @@ export default function SummaryView({ chat, onNewChat, onRooms }) {
         <div>
           <h2>{s.title}</h2>
           {s.text && <p>{s.text}</p>}
+          {Number.isInteger(s.missedFlags) && <p>סימני אזהרה שלא זוהו: {s.missedFlags}</p>}
           {s.reactionTurns != null && <p className="hint">{s2.reaction(s.reactionTurns)}</p>}
         </div>
       </section>
