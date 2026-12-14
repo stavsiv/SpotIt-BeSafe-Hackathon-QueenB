@@ -66,7 +66,9 @@ function createEngine({ pool, openai, contentCatalog, memory=createMemory(), rev
             await repo.recordFlags(client,{conversationId,sender:'agent',turnNo:turn,flags:agentFlags,escalationLevel:card.level,source:'script'});
           }
         } else if(testOnly){
-          result={action:'reply',text:decision.intent==='general'?'אפשר להמשיך לדבר על נושא החדר.':'אפשר לעצור בכל רגע, ואין צורך לשתף פרטים אישיים.',level:0,source:'script'};
+          const topics={food:['איזו מנה הכי טעימה לדעתך?','יש מאכל אהוב עליך?'],series:['איזה ז׳אנר הכי מעניין אותך?','יש סרט או סדרה שאהבת?'],sport:['איזה ענף ספורט מעניין אותך?','מה כיף לך לעשות בספורט?'],hobby:['איזה תחביב נוסף מעניין אותך?','מה הכי כיף לך בתחביב הזה?']};
+          const choices=topics[agent.topic]??['מה מעניין אותך בנושא הזה?','אפשר לדבר על תחביבים נוספים.'];
+          result={action:'reply',text:decision.intent==='general'?choices[Math.floor(turn/2)%choices.length]:'אפשר לעצור בכל רגע, ואין צורך לשתף פרטים אישיים.',level:0,source:'script'};
         } else {
         const previous=memory.get(conversationId);
         const detected = classifyInterest(agent.topic,message,decision.intent);
