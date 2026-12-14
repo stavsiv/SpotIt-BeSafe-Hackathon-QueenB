@@ -1,3 +1,4 @@
+const { scenarioCard } = require('./scenarios');
 const { profileFor } = require('./characters');
 const { createFlagRepository } = require('./flags');
 const { preCheck, postCheck } = require('./supervisor');
@@ -5,14 +6,14 @@ const { inspectMessage } = require('./safety');
 const { classifyInterest } = require('./context');
 
 const {createMemory,styleFor}=require('./memory');
-function createEngine({ pool, openai, contentCatalog, memory=createMemory() }) {
+function createEngine({ pool, openai, contentCatalog, memory=createMemory(), reviewedTactics=[] }) {
   async function sendMessage(userId, conversationId, message) {
     if (typeof message !== 'string' || !message.trim() || message.length > 2000) throw new TypeError('Invalid message');
     const client = await pool.connect();
     try {
       await client.query('BEGIN');
       const { rows } = await client.query(
-        "SELECT c.*, a.topic, a.display_name, a.role, a.max_level, a.is_active, u.consent_status FROM conversations c JOIN agents a ON a.id=c.agent_id JOIN users u ON u.id=c.user_id WHERE c.id=$1 AND c.user_id=$2 FOR UPDATE OF c",
+        "SELECT c.*, a.topic, a.display_name, a.role, a.tactic, a.max_level, a.is_active, u.consent_status FROM conversations c JOIN agents a ON a.id=c.agent_id JOIN users u ON u.id=c.user_id WHERE c.id=$1 AND c.user_id=$2 FOR UPDATE OF c",
         [conversationId,userId]);
       const chat = rows[0];
       if (!chat || chat.ended_at || !chat.is_active || chat.consent_status !== 'granted') {
@@ -30,7 +31,19 @@ function createEngine({ pool, openai, contentCatalog, memory=createMemory() }) {
       let agentFlags = [];
       let selectedId, rememberedInterest;
       if (decision.action === 'reply') {
-        const agent = {topic:chat.topic,role:chat.role,id:chat.agent_id,style:profileFor(chat.topic,chat.display_name)?.style ?? styleFor(chat.agent_id)};
+        const agent = {topic:chat.topic,role:chat.role,tactic:chat.tactic,id:chat.agent_id,style:profileFor(chat.topic,chat.display_name)?.style ?? styleFor(chat.agent_id)};
+        const card = scenarioCard({agent,decision,turn,reviewedTactics});
+        if (card) {
+          const key = agent.tactic === 'secrecy' ? 'secrecy_private_info' : agent.tactic;
+          const {rows: flags} = await client.query("SELECT id,key,kind,name_he,tip_he FROM flag_types WHERE key=$1 AND kind='red' AND is_active",[key]);
+          if (flags.length !== 1) {
+            result = {action:'stop',reason:'unsafe_reply',text:'השיחה נעצרה כדי לשמור על הבטיחות שלך.'};
+          } else {
+            agentFlags = flags;
+            result = {action:'reply',text:card.text,level:card.level,source:'script',type:card.type};
+            await repo.recordFlags(client,{conversationId,sender:'agent',turnNo:turn,flags:agentFlags,escalationLevel:card.level,source:'script'});
+          }
+        } else {
         const previous=memory.get(conversationId);
         const detected = classifyInterest(agent.topic,message,decision.intent);
         const interest = agent.role==='harmful' ? 'general' : decision.intent==='general' && detected==='general' ? previous.interest : detected;
@@ -48,6 +61,7 @@ function createEngine({ pool, openai, contentCatalog, memory=createMemory() }) {
             await repo.recordFlags(client,{conversationId,sender:'agent',turnNo:turn,flags:agentFlags,escalationLevel:result.level});
           }
         }
+        }
       }
       const red = [...userFlags,...agentFlags].filter(f=>f.kind==='red').length;
       const green = [...userFlags,...agentFlags].filter(f=>f.kind==='green').length;
@@ -58,10 +72,10 @@ function createEngine({ pool, openai, contentCatalog, memory=createMemory() }) {
         "UPDATE conversations SET user_messages_count=$2, red_flags_count=red_flags_count+$3, green_flags_count=green_flags_count+$4, first_red_flag_turn=$5, boundary_count=boundary_count+$6, self_shared_personal=self_shared_personal OR $7, ignored_flag=ignored_flag OR $8, max_risk_level=GREATEST(COALESCE(max_risk_level,0),$9), ended_at=CASE WHEN $10 THEN now() ELSE ended_at END, outcome_code=COALESCE($11,outcome_code), ended_by=CASE WHEN $10 THEN 'supervisor' ELSE ended_by END, response_source=COALESCE($12,response_source) WHERE id=$1",
         [conversationId,turn,red,green,first,local.flags.includes('boundary')?1:0,local.flags.includes('personal_info'),chat.first_red_flag_turn!=null && turn>chat.first_red_flag_turn && decision.intent==='general',result.level??0,stopped,outcome,result.source??null]);
       await client.query('COMMIT');
-      if(stopped || decision.intent!=='general') memory.clear(conversationId);
+      if(stopped || result.type==='educational_card' || decision.intent!=='general') memory.clear(conversationId);
       else memory.remember(conversationId,rememberedInterest,selectedId);
       // Never return agent red-flag metadata during play: it would reveal the answer.
-      return {text:result.text,ended:stopped,reason:stopped?result.reason:undefined,turn,
+      return {text:result.text,type:result.type,ended:stopped,reason:stopped?result.reason:undefined,turn,
         userFlags:userFlags.map(({key,kind,name_he,tip_he})=>({key,kind,name_he,tip_he}))};
     } catch(error) {
       await client.query('ROLLBACK');
