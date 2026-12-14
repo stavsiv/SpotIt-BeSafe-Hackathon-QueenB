@@ -1,5 +1,5 @@
 const interests = {
-  hobby: { photography: /צילום|לצלם|מצלמ|photography/iu, art: /ציור|לצייר|drawing/iu, music: /מוזיקה|מוסיקה|music/iu },
+  hobby: { dancing: /ריקוד|לרקוד|רוקד|dance|dancing/iu, photography: /צילום|לצלם|מצלמ|photography/iu, art: /ציור|לצייר|drawing/iu, music: /מוזיקה|מוסיקה|music/iu },
   sport: { basketball: /כדורסל|basketball/iu, football: /כדורגל|football|soccer/iu, swimming: /שחייה|לשחות|swimming/iu },
   food: { pasta: /פסטה|pasta/iu, baking: /אפייה|לאפות|baking/iu },
   series: { comedy: /קומדיה|מצחיק|comedy/iu, animation: /אנימציה|animation/iu },
@@ -16,6 +16,8 @@ function classifyQuestion(message){
 }
 function classifyDetail(topic,message){
  if(topic!=='hobby'||typeof message!=='string')return 'general';
+ if(/חתול|חתולה|חתולים|\bcat\b/iu.test(message))return 'cat_photography';
+ if(/ריקוד|לרקוד|רוקד/iu.test(message))return 'dancing';
  if(/מזרחית|מזרחי/iu.test(message))return 'mizrahi_music';
  if(/\bpop\b|פופ/iu.test(message))return 'pop_music';
  if(/רוק|\brock\b/iu.test(message))return 'rock_music';
