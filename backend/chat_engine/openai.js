@@ -4,7 +4,7 @@ const TOPICS = new Set(['food', 'series', 'sport', 'hobby', 'body']);
 function createOpenAIService({ client, model }) {
   // Candidates must originate from the server-side reviewed content catalog,
   // never from the browser or arbitrary model output.
-  async function chooseReply({ agent, intent, level, candidates, interest = 'general', usedIds = [], question = 'general', preference = null }) {
+  async function chooseReply({ agent, intent, level, candidates, interest = 'general', usedIds = [], question = 'general', preference = null, detail = 'general' }) {
     if (!INTENTS.has(intent) || !TOPICS.has(agent.topic) ||
         !['positive', 'harmful'].includes(agent.role) ||
         !Number.isInteger(level) || level < 0 || level > 3) {
@@ -20,6 +20,7 @@ function createOpenAIService({ client, model }) {
     const direct = eligible.find(c=>agent.role==='positive'&&question==='preference'&&preference&&c.preference===preference);
     if(direct)return {...direct,source:'script'};
     const ordinary=eligible.filter(c=>!c.preference);
+    const safeDetail=['mizrahi_music','pop_music','rock_music'].includes(detail)&&agent.role==='positive'?' '+detail:' general';
     const matched = ordinary.filter(c => c.interest === safeInterest);
     const relevant = matched.length ? matched : ordinary.filter(c => !c.interest || c.interest === 'general');
     const style = ['warm','playful','calm','concise'].includes(agent.style) ? agent.style : 'warm';
@@ -35,7 +36,7 @@ function createOpenAIService({ client, model }) {
         model, max_output_tokens: 128, store: false,
         instructions: 'Select exactly one permitted response ID for a supervised educational simulation. Return only the ID. Never generate dialogue.',
         input: JSON.stringify({
-          topic: agent.topic, role: agent.role, intent, level, interest: safeInterest, style, question: question==='preference'?'preference':'general', preference: agent.role==='positive'?preference:null,
+          topic: agent.topic, role: agent.role, intent, level, interest: safeInterest, style, question: question==='preference'?'preference':'general', preference: agent.role==='positive'?preference:null, detail:safeDetail.trim(),
           options: allowed.map(({ id, text }) => ({ id, text }))
         })
       }, { timeout: 5000, maxRetries: 0 });
