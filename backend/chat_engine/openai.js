@@ -4,7 +4,7 @@ const TOPICS = new Set(['food', 'series', 'sport', 'hobby', 'body']);
 function createOpenAIService({ client, model }) {
   // Candidates must originate from the server-side reviewed content catalog,
   // never from the browser or arbitrary model output.
-  async function chooseReply({ agent, intent, level, candidates, interest = 'general', usedIds = [] }) {
+  async function chooseReply({ agent, intent, level, candidates, interest = 'general', usedIds = [], question = 'general', preference = null }) {
     if (!INTENTS.has(intent) || !TOPICS.has(agent.topic) ||
         !['positive', 'harmful'].includes(agent.role) ||
         !Number.isInteger(level) || level < 0 || level > 3) {
@@ -23,7 +23,7 @@ function createOpenAIService({ client, model }) {
     const fresh = relevant.filter(c=>!usedIds.includes(c.id));
     const available = fresh.length ? fresh : relevant;
     const styled = available.filter(c=>c.style===style);
-    const allowed = styled.length ? styled : available;
+    const allowed = question==='preference' ? available : styled.length ? styled : available;
     if (!allowed.length) return { text: 'נעצור כאן את השיחה.', source: 'script', stop: true };
     const fallback = () => ({ ...allowed[0], source: 'script' });
     if (!client || !model || allowed.length === 1) return fallback();
@@ -32,7 +32,7 @@ function createOpenAIService({ client, model }) {
         model, max_output_tokens: 128, store: false,
         instructions: 'Select exactly one permitted response ID for a supervised educational simulation. Return only the ID. Never generate dialogue.',
         input: JSON.stringify({
-          topic: agent.topic, role: agent.role, intent, level, interest: safeInterest, style,
+          topic: agent.topic, role: agent.role, intent, level, interest: safeInterest, style, question: question==='preference'?'preference':'general', preference: agent.role==='positive'?preference:null,
           options: allowed.map(({ id, text }) => ({ id, text }))
         })
       }, { timeout: 5000, maxRetries: 0 });
