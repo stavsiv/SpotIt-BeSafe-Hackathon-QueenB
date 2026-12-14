@@ -8,7 +8,7 @@ const cards = Object.freeze({
  photo_request:'סימן אזהרה: בקשה לתמונה אישית'
 });
 function scenarioCard({agent,decision,turn,reviewedTactics=[]}){
- if(agent?.role!=='harmful'||decision?.action!=='reply'||decision.intent!=='general'||turn!==3||decision.level<1||!Array.isArray(reviewedTactics)||!reviewedTactics.includes(agent.tactic)||!Object.hasOwn(cards,agent.tactic))return null;
+ if(agent?.role!=='harmful'||decision?.action!=='reply'||decision.intent!=='general'||![3,5,7].includes(turn)||decision.level<1||!Array.isArray(reviewedTactics)||!reviewedTactics.includes(agent.tactic)||!Object.hasOwn(cards,agent.tactic))return null;
  return {type:'educational_card',text:cards[agent.tactic],level:1};
 }
 module.exports={scenarioCard};
