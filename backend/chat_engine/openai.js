@@ -48,7 +48,20 @@ function createOpenAIService({ client, model }) {
       return fallback();
     }
   }
-  return { chooseReply };
+  async function generatePositive({agent,interest,detail,question,preference,previousReply}){
+    if(!client||!model||agent.role!=='positive'||!TOPICS.has(agent.topic)||typeof client.moderations?.create!=='function')return null;
+    try{
+      const result=await client.responses.create({model,store:false,max_output_tokens:120,
+        instructions:'Write one short natural Hebrew reply as an explicitly fictional educational character. Respond to the supplied topic and question category. If asked about preferences, answer directly using the fictional preference. Never request personal details, contact, images, secrecy, meetings, money or off-platform interaction. No romance, insults, body judgments, links or advice on dangerous activities. Do not claim to be a real person. Return only the reply.',
+        input:JSON.stringify({topic:agent.topic,style:agent.style,interest,detail,question,preference,previousReply})},{timeout:5000,maxRetries:0});
+      const text=result.output_text?.trim();
+      if(result.status!=='completed'||!text||text.length>240||/https?:|www\\.|@|\\d{5,}/iu.test(text))return null;
+      const moderation=await client.moderations.create({model:'omni-moderation-latest',input:text},{timeout:5000,maxRetries:0});
+      if(moderation.results?.length!==1||moderation.results[0].flagged!==false)return null;
+      return {text,level:0,source:'ai'};
+    }catch{return null;}
+  }
+  return { chooseReply,generatePositive };
 }
 
 function fromEnvironment(env = process.env) {
