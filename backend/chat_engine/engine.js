@@ -3,7 +3,7 @@ const { profileFor } = require('./characters');
 const { createFlagRepository } = require('./flags');
 const { preCheck, postCheck } = require('./supervisor');
 const { inspectMessage } = require('./safety');
-const { classifyInterest, classifyQuestion } = require('./context');
+const { classifyInterest, classifyQuestion, classifyDetail } = require('./context');
 
 const {createMemory,styleFor}=require('./memory');
 function createEngine({ pool, openai, contentCatalog, memory=createMemory(), reviewedTactics=[] }) {
@@ -51,7 +51,7 @@ function createEngine({ pool, openai, contentCatalog, memory=createMemory(), rev
         const candidates = await contentCatalog.getCandidates({agent,intent:decision.intent,level:decision.level,interest});
         const question=agent.role==='positive'&&decision.intent==='general'?classifyQuestion(message):'general';
         const preference=profileFor(chat.topic,chat.display_name)?.preference;
-        const reply = await openai.chooseReply({agent,intent:decision.intent,level:decision.level,candidates,interest,usedIds:previous.usedIds,question,preference});
+        const reply = await openai.chooseReply({agent,intent:decision.intent,level:decision.level,candidates,interest,usedIds:previous.usedIds,question,preference,detail:agent.role==='positive'&&decision.intent==='general'?classifyDetail(agent.topic,message):'general'});
         selectedId=reply.id;
         result = postCheck({decision,reply,approvedCandidates:candidates,agent});
         if (result.action === 'reply') {
