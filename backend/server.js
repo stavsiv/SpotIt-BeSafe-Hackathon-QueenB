@@ -54,6 +54,7 @@ function start({env=process.env,approvedResponses=[],reviewedTactics=[]}={}) {
   const auth=pool&&env.JWT_SECRET?createAuth({pool,env}):undefined;
   if(!auth)console.warn('Auth disabled: DATABASE_URL and JWT_SECRET (32+ characters) are required');
   const chatConfigured=Boolean(auth && env.OPENAI_API_KEY && env.OPENAI_MODEL && approvedResponses.some(c=>c.reviewed===true));
+  if(!chatConfigured) console.warn('Chat disabled: authentication, OpenAI configuration and reviewed responses are required');
   const app=createApp({pool,openai:chatConfigured?fromEnvironment(env):undefined,contentCatalog:chatConfigured?createContentCatalog({approvedResponses}):undefined,auth,reviewedTactics});
   const server=app.listen(port,'127.0.0.1',()=>console.log('SpotIt listening on http://127.0.0.1:'+port));
   server.on('close',()=>{if(pool)pool.end().catch(()=>{});});
