@@ -10,7 +10,7 @@ import { useSound } from '../hooks/useSound';
 import { he, errorText } from '../i18n/he';
 
 let seq = 0;
-const msg = (from, text, turn) => ({ id: ++seq, from, text, turn });
+const msg = (from, text, turn, type) => ({ id: ++seq, from, text, turn, type });
 
 export default function HomePage() {
   const { handleAuthError, welcome, consumeWelcome } = useAuth();
@@ -73,7 +73,7 @@ export default function HomePage() {
         ...cur,
         messages: [
           ...cur.messages.map(m => (m.id === pending.id ? { ...m, turn: res.turn } : m)),
-          ...(res.text ? [msg(res.ended ? 'system' : 'them', res.text, res.turn)] : [])
+          ...(res.text ? [msg(res.ended ? 'system' : 'them', res.text, res.turn, res.type)] : [])
         ],
         ended: res.ended || cur.ended,
         result: res.ended ? { title: he.chat.stopped, text: '' } : cur.result
