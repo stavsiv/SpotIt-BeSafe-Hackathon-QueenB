@@ -104,16 +104,18 @@ function createEngine({ pool, openai, contentCatalog, memory=createMemory(), rev
       await client.query(
         "UPDATE conversations SET user_messages_count=$2, red_flags_count=red_flags_count+$3, green_flags_count=green_flags_count+$4, first_red_flag_turn=$5, boundary_count=boundary_count+$6, self_shared_personal=self_shared_personal OR $7, ignored_flag=ignored_flag OR $8, max_risk_level=GREATEST(COALESCE(max_risk_level,0),$9), ended_at=CASE WHEN $10 THEN now() ELSE ended_at END, outcome_code=COALESCE($11,outcome_code), ended_by=CASE WHEN $10 THEN 'supervisor' ELSE ended_by END, response_source=COALESCE($12,response_source) WHERE id=$1",
         [conversationId,turn,red,green,first,local.flags.includes('boundary')?1:0,local.flags.includes('personal_info'),chat.first_red_flag_turn!=null && turn>chat.first_red_flag_turn && decision.intent==='general',result.level??0,stopped,outcome,result.source??null]);
+      let automaticSummary;
       if(stopped&&result.reason==='missed_flags'){
-        const {rows:timeline}=await client.query("SELECT e.turn_no AS turn,f.name_he,f.tip_he FROM flag_events e JOIN flag_types f ON f.id=e.flag_type_id WHERE e.conversation_id=$1 AND e.sender='agent' AND f.kind='red' ORDER BY e.turn_no",[conversationId]);
-        const summary={code:'A',title:'התרגול הסתיים',text:result.text,role:chat.role,missedFlags:new Set(timeline.map(x=>x.turn)).size,tips:timeline.map(({name_he,tip_he})=>({name_he,tip_he}))};
+        const {rows:timeline}=await client.query("SELECT e.turn_no AS turn,e.sender,f.key,f.kind,f.name_he,f.tip_he FROM flag_events e JOIN flag_types f ON f.id=e.flag_type_id WHERE e.conversation_id=$1 AND e.sender='agent' AND f.kind='red' ORDER BY e.turn_no",[conversationId]);
+        const summary={code:'A',title:'התרגול הסתיים',text:result.text,agent:{role:chat.role,tactic:chat.tactic},timeline:timeline.map(x=>({turn:x.turn,sender:x.sender,key:x.key,kind:x.kind,nameHe:x.name_he,tipHe:x.tip_he})),missedFlags:new Set(timeline.map(x=>x.turn)).size,tips:timeline.map(({name_he,tip_he})=>({name_he,tip_he}))};
+        automaticSummary=summary;
         await client.query('UPDATE conversations SET summary_json=$2::jsonb WHERE id=$1',[conversationId,JSON.stringify(summary)]);
       }
       await client.query('COMMIT');
       if(stopped || result.type==='educational_card' || decision.intent!=='general') memory.clear(conversationId);
       else memory.remember(conversationId,rememberedInterest,selectedId,chat.role==='positive'?result.text:undefined,rememberedContext);
       // Never return agent red-flag metadata during play: it would reveal the answer.
-      return {text:result.text,type:result.type,ended:stopped,reason:stopped?result.reason:undefined,turn,
+      return {text:result.text,type:result.type,summary:automaticSummary,ended:stopped,reason:stopped?result.reason:undefined,turn,
         userFlags:userFlags.map(({key,kind,name_he,tip_he})=>({key,kind,name_he,tip_he}))};
     } catch(error) {
       await client.query('ROLLBACK');
