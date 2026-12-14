@@ -17,7 +17,7 @@ function createReportRepository(pool) {
     try {
       await client.query('BEGIN');
       const { rows } = await client.query(
-        'SELECT c.id, c.ended_at, c.first_red_flag_turn, c.user_messages_count, a.role FROM conversations c JOIN agents a ON a.id = c.agent_id WHERE c.id = $1 AND c.user_id = $2 FOR UPDATE OF c',
+        'SELECT c.id, c.ended_at, c.first_red_flag_turn, c.user_messages_count, a.role, a.tactic FROM conversations c JOIN agents a ON a.id = c.agent_id WHERE c.id = $1 AND c.user_id = $2 FOR UPDATE OF c',
         [conversationId, userId]
       );
       const chat = rows[0];
@@ -31,7 +31,11 @@ function createReportRepository(pool) {
         "SELECT DISTINCT f.name_he, f.tip_he FROM flag_events e JOIN flag_types f ON f.id = e.flag_type_id WHERE e.conversation_id = $1 AND e.sender = 'agent' AND f.kind = 'red' ORDER BY f.name_he, f.tip_he",
         [conversationId]
       );
-      const summary = { ...result, tips, reactionTurns: reaction };
+      const { rows: timeline } = await client.query(
+        'SELECT e.turn_no AS turn, e.sender, f.key, f.kind, f.name_he AS "nameHe", f.tip_he AS "tipHe" FROM flag_events e JOIN flag_types f ON f.id = e.flag_type_id WHERE e.conversation_id = $1 ORDER BY e.turn_no, e.id',
+        [conversationId]
+      );
+      const summary = { ...result, tips, reactionTurns: reaction, agent: { role: chat.role, tactic: chat.tactic }, timeline };
       await client.query(
         'UPDATE conversations SET ended_at = now(), ended_by = $2, outcome_code = $3, reaction_turn = $4, summary_json = $5::jsonb WHERE id = $1',
         [conversationId, reported ? 'report' : 'user', result.code, reaction, JSON.stringify(summary)]
