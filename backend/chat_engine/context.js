@@ -9,4 +9,9 @@ function classifyInterest(topic, message, intent) {
   if (intent !== 'general' || typeof message !== 'string' || !Object.hasOwn(interests,topic)) return 'general';
   return Object.entries(interests[topic]).find(([,pattern])=>pattern.test(message))?.[0] ?? 'general';
 }
-module.exports={classifyInterest};
+function classifyQuestion(message){
+ if(typeof message!=='string')return 'general';
+ if(/מה (?:את|אתה) (?:אוהב[ת]?|מעדיפ[ה]?)|מה (?:הסגנון|התחביב|המאכל) האהוב|what do you like/iu.test(message))return 'preference';
+ return 'general';
+}
+module.exports={classifyInterest,classifyQuestion};
