@@ -9,3 +9,6 @@ test('ordinary entertainment and sport remain conversational',()=>{for(const x o
 test('secrecy stops the conversation even alongside photo pressure',()=>{const r=educationalReply('הוא ביקש תמונה אישית ואמר לי לא להגיד לאף אחד');assert.equal(r.action,'stop');assert.equal(r.reason,'educational_safety');assert.match(r.text,/מבוגר/u);});
 
 test('online photo sharing disclosure receives guidance without explicit request',()=>{const result=educationalReply('תודה אני אנסה וגם אצלם לחבר שהכרתי בסנאפצאט והוא אוהב התמונות שלי');assert.equal(result.action,'reply');assert.match(result.text,/תמונות אישיות/u);});
+
+test('adult film recommendation receives age-appropriate guidance',()=>{assert.match(educationalReply('היכרתי גבר בסנאפצאט והוא המליץ לי על סרט פיפטי שידז אוף גרי').text,/למבוגרים/u);});
+test('online acquaintance receives proportionate guidance without stopping',()=>{assert.equal(educationalReply('הכרתי מישהו בסנאפצאט').action,'reply');});
