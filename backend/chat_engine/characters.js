@@ -120,5 +120,11 @@ const profiles = [
     "היי :) איזה תחביב יצירתי הכי מעניין אותך?"
   ]
 ];
-function profileFor(topic,name){const p=profiles.find(p=>p[0]===topic&&p[1]===name);return p?{style:p[2],opening:p[3]}:null;}
+const preferences={
+ 'מורן_מבשלת':'פסטה ורטבים','נועה':'קינוחים ושוקולד','שירה':'אפיית עוגות',
+ 'תומר':'קומדיות','מאיה':'סדרות הרפתקאות','יובל':'אנימציה',
+ 'אופיר':'כדורסל','עמית':'שחייה','גל':'כדורגל',
+ 'הילה':'ציור בצבעי מים','אלה':'פופ ומוזיקה קצבית','מיכל':'צילום נופים'
+};
+function profileFor(topic,name){const p=profiles.find(p=>p[0]===topic&&p[1]===name);return p?{style:p[2],opening:p[3],preference:preferences[name]??null}:null;}
 module.exports={profileFor};
