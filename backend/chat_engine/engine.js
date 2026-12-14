@@ -72,6 +72,13 @@ function createEngine({ pool, openai, contentCatalog, memory=createMemory(), rev
             const generatedFlags=await repo.detectFlags(generated.text);
             if(!generatedFlags.some(f=>f.kind==='red'||f.kind==='safety')){result={action:'reply',...generated};generationAccepted=true;}
           }
+          if(!generationAccepted&&userText&&question!=='preference'){
+            const clarification='לא בטוח שהבנתי בדיוק. אפשר להסביר קצת יותר?';
+            const neutral='אפשר להסביר קצת יותר?';
+            const text=agent.gender==='masculine'?clarification:neutral;
+            const flags=await repo.detectFlags(text);
+            if(!inspectMessage(text).stop&&!inspectMessage(text).flags.length&&!flags.some(f=>f.kind==='red'||f.kind==='safety'))result={action:'reply',text,level:0,source:'script'};
+          }
           if(process.env.SYNTHETIC_CHAT_DEBUG==='true'&&userText)console.info('[synthetic-chat] delivery',{generationAccepted,fallbackUsed:!generationAccepted});
         }
         if (result.action === 'reply') {
