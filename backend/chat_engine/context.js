@@ -11,6 +11,9 @@ function classifyInterest(topic, message, intent) {
 }
 function classifyQuestion(message){
  if(typeof message!=='string')return 'general';
+ if(/על מה (?:זה|הסדרה)|מה הסיפור|על מה מדובר/iu.test(message))return 'explain';
+ if(/למה|מדוע/iu.test(message))return 'reason';
+ if(/(?:איזו|איזה) (?:סדרה|סרט|שיר)|מה (?:את|אתה) אוהב[ת]? לראות/iu.test(message))return 'example';
  if(/מה (?:את|אתה) (?:אוהב[ת]?|מעדיפ[ה]?)|מה (?:הסגנון|התחביב|המאכל) האהוב|what do you like/iu.test(message))return 'preference';
  return 'general';
 }
