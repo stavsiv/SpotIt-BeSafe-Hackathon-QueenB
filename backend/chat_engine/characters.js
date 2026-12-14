@@ -126,5 +126,6 @@ const preferences={
  'אופיר':'כדורסל','עמית':'שחייה','גל':'כדורגל',
  'הילה':'ציור בצבעי מים','אלה':'פופ ומוזיקה קצבית','מיכל':'צילום נופים'
 };
-function profileFor(topic,name){const p=profiles.find(p=>p[0]===topic&&p[1]===name);return p?{style:p[2],opening:p[3],preference:preferences[name]??null}:null;}
+const feminine=new Set(['מורן_מבשלת','נועה','שירה','דנה','מאיה','נטע','הילה','אלה','מיכל','עדי']);
+function profileFor(topic,name){const p=profiles.find(p=>p[0]===topic&&p[1]===name);return p?{style:p[2],opening:p[3],preference:preferences[name]??null,gender:feminine.has(name)?'feminine':'masculine'}:null;}
 module.exports={profileFor};
