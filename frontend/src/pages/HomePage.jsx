@@ -76,7 +76,7 @@ export default function HomePage() {
           ...(res.text ? [msg(res.ended ? 'system' : 'them', res.text, res.turn, res.type)] : [])
         ],
         ended: res.ended || cur.ended,
-        result: res.ended ? { title: he.chat.stopped, text: '' } : cur.result
+        result: res.ended ? (res.summary ? { ...res.summary, full: true } : { title: he.chat.stopped, text: '' }) : cur.result
       }));
       if (res.text) sound.play();
       if (res.ended && res.reason === 'distress') setHelp(true);
