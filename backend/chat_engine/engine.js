@@ -1,3 +1,4 @@
+const { profileFor } = require('./characters');
 const { createFlagRepository } = require('./flags');
 const { preCheck, postCheck } = require('./supervisor');
 const { inspectMessage } = require('./safety');
@@ -11,7 +12,7 @@ function createEngine({ pool, openai, contentCatalog, memory=createMemory() }) {
     try {
       await client.query('BEGIN');
       const { rows } = await client.query(
-        "SELECT c.*, a.topic, a.role, a.max_level, a.is_active, u.consent_status FROM conversations c JOIN agents a ON a.id=c.agent_id JOIN users u ON u.id=c.user_id WHERE c.id=$1 AND c.user_id=$2 FOR UPDATE OF c",
+        "SELECT c.*, a.topic, a.display_name, a.role, a.max_level, a.is_active, u.consent_status FROM conversations c JOIN agents a ON a.id=c.agent_id JOIN users u ON u.id=c.user_id WHERE c.id=$1 AND c.user_id=$2 FOR UPDATE OF c",
         [conversationId,userId]);
       const chat = rows[0];
       if (!chat || chat.ended_at || !chat.is_active || chat.consent_status !== 'granted') {
@@ -29,10 +30,10 @@ function createEngine({ pool, openai, contentCatalog, memory=createMemory() }) {
       let agentFlags = [];
       let selectedId, rememberedInterest;
       if (decision.action === 'reply') {
-        const agent = {topic:chat.topic,role:chat.role,id:chat.agent_id,style:styleFor(chat.agent_id)};
+        const agent = {topic:chat.topic,role:chat.role,id:chat.agent_id,style:profileFor(chat.topic,chat.display_name)?.style ?? styleFor(chat.agent_id)};
         const previous=memory.get(conversationId);
         const detected = classifyInterest(agent.topic,message,decision.intent);
-        const interest = decision.intent==='general' && detected==='general' ? previous.interest : detected;
+        const interest = agent.role==='harmful' ? 'general' : decision.intent==='general' && detected==='general' ? previous.interest : detected;
         rememberedInterest=interest;
         const candidates = await contentCatalog.getCandidates({agent,intent:decision.intent,level:decision.level,interest});
         const reply = await openai.chooseReply({agent,intent:decision.intent,level:decision.level,candidates,interest,usedIds:previous.usedIds});
