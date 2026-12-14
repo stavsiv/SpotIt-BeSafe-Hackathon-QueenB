@@ -31,7 +31,7 @@ function createEngine({ pool, openai, contentCatalog, memory=createMemory(), rev
       let agentFlags = [];
       let selectedId, rememberedInterest;
       if (decision.action === 'reply') {
-        const agent = {topic:chat.topic,role:chat.role,tactic:chat.tactic,id:chat.agent_id,style:profileFor(chat.topic,chat.display_name)?.style ?? styleFor(chat.agent_id)};
+        const agent = {topic:chat.topic,role:chat.role,tactic:chat.tactic,id:chat.agent_id,gender:profileFor(chat.topic,chat.display_name)?.gender,style:profileFor(chat.topic,chat.display_name)?.style ?? styleFor(chat.agent_id)};
         const card = scenarioCard({agent,decision,turn,reviewedTactics});
         if (card) {
           const key = agent.tactic === 'secrecy' ? 'secrecy_private_info' : agent.tactic;
