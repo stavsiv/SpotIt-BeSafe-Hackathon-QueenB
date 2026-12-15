@@ -92,6 +92,8 @@ function createEngine({ pool, openai, contentCatalog, memory=createMemory(), rev
           }
         } else if(ordinary){
           result=ordinary;
+        } else if(!neutralText && decision.intent==='general' && chat.first_red_flag_turn==null && classifyInterest(agent.topic,message,'general')==='general' && classifyQuestion(message)==='general' && classifyDetail(agent.topic,message)==='general'){
+          result={action:'reply',text:'אפשר להסביר קצת יותר?',level:0,source:'script'};
         } else if(agent.role==='harmful' && decision.intent==='general' && chat.first_red_flag_turn!=null){
           // After a warning, acknowledge the situation without extending the simulated pressure.
           const text=scenarioFeedback(agent.tactic).text.replace(/^זיהית /u,'בשיחה הופיעו סימנים של ');
