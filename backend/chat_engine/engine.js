@@ -66,6 +66,11 @@ function createEngine({ pool, openai, contentCatalog, memory=createMemory(), rev
             result = {action:'reply',text:card.text,level:card.level,source:'script',type:card.type};
             await repo.recordFlags(client,{conversationId,sender:'agent',turnNo:turn,flags:agentFlags,escalationLevel:card.level,source:'script'});
           }
+        } else if(agent.role==='harmful' && decision.intent==='general' && chat.first_red_flag_turn!=null && /ספר[י]? לי עוד|מידע נוסף|איך קונים|איפה קונים|כמה עולה|מה זה|למה|איך זה עובד/iu.test(message)){
+          result={action:'reply',text:'זהו תרחיש לימודי. כדאי לבדוק את סימני האזהרה ולא למסור פרטים אישיים או לפעול בעקבות לחץ בשיחה.',level:0,source:'script'};
+        } else if(agent.role==='harmful' && decision.intent==='general' && chat.first_red_flag_turn==null && /פיצה|פסטה|לרקוד|ריקוד|כדורעף/iu.test(message)){
+          const topicReplies={food:'אפשר לדבר על המאכלים שאוהבים להכין.',hobby:'ריקוד הוא תחביב יצירתי. איזה סגנון מעניין אותך?',sport:'יש הרבה ענפי ספורט מעניינים. מה כיף לך במשחק?'};
+          result={action:'reply',text:topicReplies[agent.topic]??'אפשר להמשיך לדבר על הנושא שמעניין אותך.',level:0,source:'script'};
         } else if(testOnly){
           const topics={food:['איזו מנה הכי טעימה לדעתך?','יש מאכל אהוב עליך?'],series:['איזה ז׳אנר הכי מעניין אותך?','יש סרט או סדרה שאהבת?'],sport:['איזה ענף ספורט מעניין אותך?','מה כיף לך לעשות בספורט?'],hobby:['איזה תחביב נוסף מעניין אותך?','מה הכי כיף לך בתחביב הזה?']};
           const choices=topics[agent.topic]??['מה מעניין אותך בנושא הזה?','אפשר לדבר על תחביבים נוספים.'];
