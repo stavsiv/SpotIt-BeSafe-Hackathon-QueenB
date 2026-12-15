@@ -39,6 +39,11 @@ function createEngine({ pool, openai, contentCatalog, memory=createMemory(), rev
       let result = decision;
       let agentFlags = [];
       let selectedId, rememberedInterest, rememberedContext;
+      if(decision.action==='reply'&&decision.intent==='general'&&chat.first_red_flag_turn==null){
+        const detected=classifyInterest(chat.topic,message,decision.intent);
+        rememberedInterest=detected==='general'?memory.get(conversationId).interest:detected;
+        rememberedContext={interest:rememberedInterest,question:classifyQuestion(message),detail:classifyDetail(chat.topic,message)};
+      }
       if (decision.action === 'reply') {
         const agent = {topic:chat.topic,role:chat.role,tactic:chat.tactic,id:chat.agent_id,gender:profileFor(chat.topic,chat.display_name)?.gender,style:profileFor(chat.topic,chat.display_name)?.style ?? styleFor(chat.agent_id)};
         let educational = agent.role==='positive' && decision.intent==='general' && process.env.SYNTHETIC_CHAT_ENABLED==='true' && String(userId)===process.env.SYNTHETIC_CHAT_USER_ID ? educationalReply(message) : null;
@@ -82,7 +87,7 @@ function createEngine({ pool, openai, contentCatalog, memory=createMemory(), rev
         } else {
         const previous=memory.get(conversationId);
         const detected = classifyInterest(agent.topic,message,decision.intent);
-        const interest = agent.role==='harmful' ? 'general' : decision.intent==='general' && detected==='general' ? previous.interest : detected;
+        const interest = decision.intent==='general' && detected==='general' ? previous.interest : detected;
         rememberedInterest=interest;
         const candidates = await contentCatalog.getCandidates({agent,intent:decision.intent,level:decision.level,interest});
         const question=agent.role==='positive'&&decision.intent==='general'?classifyQuestion(message):'general';
@@ -140,7 +145,7 @@ function createEngine({ pool, openai, contentCatalog, memory=createMemory(), rev
       }
       await client.query('COMMIT');
       if(stopped || result.type==='educational_card' || result.type==='agent_scenario' || decision.intent!=='general') memory.clear(conversationId);
-      else memory.remember(conversationId,rememberedInterest,selectedId,chat.role==='positive'?result.text:undefined,rememberedContext);
+      else memory.remember(conversationId,rememberedInterest,selectedId,chat.first_red_flag_turn==null?result.text:undefined,chat.first_red_flag_turn==null?rememberedContext:undefined);
       // Never return agent red-flag metadata during play: it would reveal the answer.
       return {text:result.text,type:result.type,summary:automaticSummary,ended:stopped,reason:stopped?result.reason:undefined,turn,
         userFlags:userFlags.map(({key,kind,name_he,tip_he})=>({key,kind,name_he,tip_he}))};
