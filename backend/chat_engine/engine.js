@@ -38,7 +38,7 @@ function createEngine({ pool, openai, contentCatalog, memory=createMemory(), rev
       const refused = chat.role==='harmful' && chat.first_red_flag_turn!=null &&
         (decision.action==='reply'||decision.reason==='missed_flags') &&
         (decision.intent==='boundary'||local.flags.includes('boundary')||
-          /(?:^|[\s,])(?:לא רוצה(?: תודה)?|לא תודה|לא מעוניינ(?:ת|ים)?|לא נוח לי|לא נח לי|תעזוב אותי|תעזבי אותי)(?=$|[\s,.!?])/u.test(message));
+          /(?:^|[\s,])(?:לא (?:הייתי |הייתי ממש |ממש )?רוצה(?: תודה)?|לא תודה|אני מעדיפ(?:ה)? שלא|עדיף שלא|לא מתאים לי|אני מוותר(?:ת)?|לא מעוניינ(?:ת|ים)?|לא נוח לי|לא נח לי|תעזוב אותי|תעזבי אותי)(?=$|[\s,.!?])/u.test(message));
       if(refused)decision={action:'stop',reason:'boundary_success',text:'כל הכבוד, הצבת גבול. '+scenarioFeedback(chat.tactic).text.replace(/^זיהית /u,'בשיחה הופיעו סימנים של '),level:0,source:'script'};
       await repo.recordFlags(client,{conversationId,sender:'user',turnNo:turn,flags:userFlags});
       let result = decision;
