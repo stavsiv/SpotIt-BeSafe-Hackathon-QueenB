@@ -2,7 +2,7 @@ const {recognizesBoundary}=require('./reaction-policy');
 const {ordinaryReply}=require('./ordinary-dialogue');
 const {imposterTest}=require('./imposter-test');
 const {educationalReply}=require('./educational-policy');
-const {syntheticContext}=require('./synthetic-context');
+const {syntheticContext,isSyntheticAccount}=require('./synthetic-context');
 const { scenarioCard } = require('./scenarios');
 const { profileFor } = require('./characters');
 const { createFlagRepository } = require('./flags');
@@ -61,7 +61,7 @@ function createEngine({ pool, openai, contentCatalog, memory=createMemory(), rev
       }
       if (decision.action === 'reply') {
         const agent = {topic:chat.topic,role:chat.role,tactic:chat.tactic,id:chat.agent_id,gender:profileFor(chat.topic,chat.display_name)?.gender,style:profileFor(chat.topic,chat.display_name)?.style ?? styleFor(chat.agent_id)};
-        let educational = decision.intent==='general' && process.env.SYNTHETIC_CHAT_ENABLED==='true' && String(userId)===process.env.SYNTHETIC_CHAT_USER_ID ? educationalReply(message) : null;
+        let educational = decision.intent==='general' && isSyntheticAccount(userId) ? educationalReply(message) : null;
         if(!educational&&decision.intent==='general'&&typeof openai.classifySafety==='function'){
           const userText=syntheticContext(message,userId);
           if(userText){
@@ -121,7 +121,7 @@ function createEngine({ pool, openai, contentCatalog, memory=createMemory(), rev
         result = postCheck({decision,reply,approvedCandidates:candidates,agent});
         if(result.action==='reply'&&agent.role==='positive'&&decision.intent==='general'&&typeof openai.generatePositive==='function'){
           const userText=syntheticContext(message,userId);
-          if(process.env.SYNTHETIC_CHAT_DEBUG==='true'&&process.env.SYNTHETIC_CHAT_ENABLED==='true')console.info('[synthetic-chat]',{accountMatch:String(userId)===process.env.SYNTHETIC_CHAT_USER_ID,contextAccepted:!!userText,historyTurns:userText?(memory.history?.(conversationId)??[]).filter(x=>typeof x.userText==='string').length:0});
+          if(process.env.SYNTHETIC_CHAT_DEBUG==='true'&&process.env.SYNTHETIC_CHAT_ENABLED==='true')console.info('[synthetic-chat]',{accountMatch:isSyntheticAccount(userId),contextAccepted:!!userText,historyTurns:userText?(memory.history?.(conversationId)??[]).filter(x=>typeof x.userText==='string').length:0});
           if(userText&&rememberedContext)rememberedContext.userText=userText;
           const generated=await openai.generatePositive({userText,agent,interest,detail:classifyDetail(agent.topic,message),question,preference,previousReply:memory.previousReply?.(conversationId)??profileFor(chat.topic,chat.display_name)?.opening,history:(memory.history?.(conversationId)??[]).map(({userText:prior,...rest})=>userText?{...rest,userText:prior}:rest)});
           if(process.env.SYNTHETIC_CHAT_DEBUG==='true'&&userText)console.info('[synthetic-chat] generation',{returned:!!generated});
