@@ -74,7 +74,7 @@ function createEngine({ pool, openai, contentCatalog, memory=createMemory(), rev
         }
         const testOnly=agent.role==='harmful'&&!chat.is_active&&imposterTest(userId);
         const card = scenarioCard({agent,decision,turn,reviewedTactics:testOnly?[agent.tactic]:reviewedTactics});
-        const ordinary=decision.intent==='general'&&!card&&chat.first_red_flag_turn==null?ordinaryReply({message,topic:agent.topic,previousReply:memory.previousReply?.(conversationId)}):null;
+        const ordinary=decision.intent==='general'&&!card&&chat.first_red_flag_turn==null?ordinaryReply({message,topic:agent.topic,displayName:chat.display_name,previousReply:memory.previousReply?.(conversationId)}):null;
         const neutralText=syntheticContext(message,userId);
         if(neutralText&&rememberedContext)rememberedContext.userText=neutralText;
         if (educational) {
