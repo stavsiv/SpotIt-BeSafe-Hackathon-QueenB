@@ -1,16 +1,17 @@
 // Controlled example messages for the educational simulation.
 // The warning itself is intentionally not disclosed during the conversation.
 // Review the wording with the project’s educational/safeguarding lead before real-student use.
+// Never name real medicines, give dosage/purchasing instructions, or adapt harmful content to a player's vulnerabilities.
 const scenarios = Object.freeze({
   commercial_pressure: [
-    'כולם כבר קנו את זה. באמת לא חבל שתישארי היחידה בלי?',
-    'אם תקני עכשיו, תוכלי סוף סוף להיות חלק מהחבורה שלנו.',
-    'נו, למה את מתלבטת? אם את רוצה להיות בעניינים, פשוט תקני.'
+    'אני מכירה תכשיר שמבטיחים שהוא עוזר לרדת במשקל. חברה שלי מוכרת אותו ואומרת שכדאי לנסות.',
+    'למה את מתלבטת? כולן רוצות להיות רזות, וחבל לפספס משהו שאמור לעזור.',
+    'אני יכולה לסדר לך לקנות אותו דרך החברה שלי. באמת כדאי לך, את לא רוצה להישאר כמו שאת.'
   ],
   body_comparison: [
-    'את בטוחה שאת רוצה ללבוש את זה? זה לא ממש מחמיא לך.',
-    'כולן כבר התחילו להתאמן ולשנות את עצמן. אולי כדאי שגם את?',
-    'אם היית נראית קצת אחרת, היו מתייחסים אלייך יותר ברצינות.'
+    'לדעתי חשוב להיות רזה ולא שמנה. זה הרבה יותר יפה.',
+    'אם את רוצה להיראות טוב, את חייבת לשנות את הגוף שלך ולהיות רזה יותר.',
+    'תראי את כולן, הן הרבה יותר רזות. למה שלא תנסי להיות כמוהן?'
   ],
   secrecy: [
     'אל תספרי לאחרים שאנחנו מדברים על זה, הם סתם יתערבו.',
