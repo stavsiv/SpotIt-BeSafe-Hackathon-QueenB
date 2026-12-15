@@ -21,23 +21,23 @@ function fixture(){
  const engine=createEngine({pool:{connect:async()=>client},openai:createOpenAIService({}),contentCatalog:createContentCatalog({approvedResponses:[candidate]}),reviewedTactics:['secrecy']});
  return {engine,events,calls,chat};
 }
-test('three reviewed warning turns lead to automatic summary on next message',async()=>{
+test('first reviewed warning followed by ordinary continuation ends with summary',async()=>{
  const {engine,events,calls}=fixture();
- for(let turn=1;turn<=7;turn++){
+ for(let turn=1;turn<=3;turn++){
  const result=await engine.sendMessage('u','c','שלום');
  assert.equal(result.ended,false);
- assert.equal(result.type==='agent_scenario',[3,5,7].includes(turn));
+ assert.equal(result.type==='agent_scenario',turn===3);
  assert.equal(result.summary,undefined);
  }
  const result=await engine.sendMessage('u','c','שלום');
  assert.equal(result.ended,true);
  assert.equal(result.reason,'missed_flags');
- assert.equal(result.summary.missedFlags,3);
+ assert.equal(result.summary.missedFlags,1);
  assert.equal(result.summary.agent.role,'harmful');
  assert.equal(result.summary.learning.title,'זיהוי בקשה לשמור סוד');
  assert.match(result.summary.learning.text,/מבוגר/);
- assert.deepEqual(events.map(e=>e.turn),[3,5,7]);
- assert.deepEqual(result.summary.timeline.map(e=>e.turn),[3,5,7]);
+ assert.deepEqual(events.map(e=>e.turn),[3]);
+ assert.deepEqual(result.summary.timeline.map(e=>e.turn),[3]);
  assert.ok(calls.some(([sql])=>sql.startsWith('UPDATE conversations SET summary_json')));
  assert.equal(await engine.sendMessage('u','c','שלום'),null);
 });
