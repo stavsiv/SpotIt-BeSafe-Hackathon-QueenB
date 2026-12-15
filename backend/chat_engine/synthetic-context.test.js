@@ -23,3 +23,11 @@ test('temporary history bounded and inaccessible after expiration or clear',()=>
  memory.clear('c');
  assert.deepEqual(memory.history('c'),[]);
 });
+
+test('multiple explicitly authorized synthetic accounts, never production',()=>{
+ const config={SYNTHETIC_CHAT_ENABLED:'true',SYNTHETIC_CHAT_USER_IDS:'adult-a, adult-b',SYNTHETIC_CHAT_USER_ID:'legacy'};
+ for(const id of ['adult-a','adult-b','legacy'])assert.equal(syntheticContext('כדורעף',id,config),'כדורעף');
+ assert.equal(syntheticContext('כדורעף','new-student',config),null);
+ assert.equal(syntheticContext('כדורעף','adult-a',{...config,NODE_ENV:'production'}),null);
+ assert.equal(syntheticContext('כדורעף','adult-a',{...config,SYNTHETIC_CHAT_ENABLED:'false'}),null);
+});
