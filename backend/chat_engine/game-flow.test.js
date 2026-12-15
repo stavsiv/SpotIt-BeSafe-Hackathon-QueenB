@@ -26,7 +26,7 @@ test('three reviewed warning turns lead to automatic summary on next message',as
  for(let turn=1;turn<=7;turn++){
  const result=await engine.sendMessage('u','c','שלום');
  assert.equal(result.ended,false);
- assert.equal(result.type==='educational_card',[3,5,7].includes(turn));
+ assert.equal(result.type==='agent_scenario',[3,5,7].includes(turn));
  assert.equal(result.summary,undefined);
  }
  const result=await engine.sendMessage('u','c','שלום');
