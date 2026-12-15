@@ -14,8 +14,9 @@ export default function SummaryView({ chat, onNewChat, onRooms }) {
   const timeline = s.timeline ?? [];
   const quote = item => chat.messages.find(m => m.turn === item.turn && m.from === (item.sender === 'user' ? 'me' : 'them'))?.text;
   const tips = [...new Map(
-    [...timeline.map(t => [t.key, { name: t.nameHe, tip: t.tipHe }]), ...(s.tips ?? []).map(t => [t.name_he, { name: t.name_he, tip: t.tip_he }])]
-      .filter(([, v]) => v.tip)
+    [...timeline.map(t => ({ name: t.nameHe, tip: t.tipHe })), ...(s.tips ?? []).map(t => ({ name: t.name_he, tip: t.tip_he }))]
+      .filter(v => v.tip?.trim())
+      .map(v => [v.tip.trim(), v])
   ).values()];
   const s2 = he.summary;
 
@@ -70,7 +71,7 @@ export default function SummaryView({ chat, onNewChat, onRooms }) {
       {tips.length > 0 && (
         <section className="sum-card" aria-labelledby="tips-title">
           <h3 id="tips-title"><IconBulb size={18} aria-hidden="true" /> {s2.tipsTitle}</h3>
-          <ul className="sum-tips">{tips.map(t => <li key={t.name}><b>{t.name}:</b> {t.tip}</li>)}</ul>
+          <ul className="sum-tips">{tips.map(t => <li key={t.tip.trim()}><b>{t.name}:</b> {t.tip}</li>)}</ul>
         </section>
       )}
 
