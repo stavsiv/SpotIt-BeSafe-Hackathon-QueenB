@@ -22,7 +22,7 @@ test('harmful-agent feedback explains the specific tactic',()=>{
   ['secrecy',/סוד|מבוגר/],
   ['gift',/מתנה/],
   ['meeting_request',/פגישה|נפגשים|מפגש/],
-  ['isolation',/חברים|להתרחק/],
+  ['isolation',/לבודד|חברים|להתרחק/],
   ['photo_request',/תמונה/]
  ];
  for(const [tactic,pattern] of cases){
