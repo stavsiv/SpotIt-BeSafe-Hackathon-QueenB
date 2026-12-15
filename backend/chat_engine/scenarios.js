@@ -1,5 +1,6 @@
-// Reviewed, age-appropriate example messages for the educational simulation.
+// Controlled example messages for the educational simulation.
 // The warning itself is intentionally not disclosed during the conversation.
+// Review the wording with the project’s educational/safeguarding lead before real-student use.
 const scenarios = Object.freeze({
   commercial_pressure: [
     'כולם כבר קנו את זה. באמת לא חבל שתישארי היחידה בלי?',
