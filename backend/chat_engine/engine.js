@@ -46,8 +46,8 @@ function createEngine({ pool, openai, contentCatalog, memory=createMemory(), rev
       }
       if (decision.action === 'reply') {
         const agent = {topic:chat.topic,role:chat.role,tactic:chat.tactic,id:chat.agent_id,gender:profileFor(chat.topic,chat.display_name)?.gender,style:profileFor(chat.topic,chat.display_name)?.style ?? styleFor(chat.agent_id)};
-        let educational = agent.role==='positive' && decision.intent==='general' && process.env.SYNTHETIC_CHAT_ENABLED==='true' && String(userId)===process.env.SYNTHETIC_CHAT_USER_ID ? educationalReply(message) : null;
-        if(!educational&&agent.role==='positive'&&decision.intent==='general'&&typeof openai.classifySafety==='function'){
+        let educational = decision.intent==='general' && process.env.SYNTHETIC_CHAT_ENABLED==='true' && String(userId)===process.env.SYNTHETIC_CHAT_USER_ID ? educationalReply(message) : null;
+        if(!educational&&decision.intent==='general'&&typeof openai.classifySafety==='function'){
           const userText=syntheticContext(message,userId);
           if(userText){
             const category=await openai.classifySafety({userText});
@@ -60,6 +60,8 @@ function createEngine({ pool, openai, contentCatalog, memory=createMemory(), rev
         const testOnly=agent.role==='harmful'&&!chat.is_active&&imposterTest(userId);
         const card = scenarioCard({agent,decision,turn,reviewedTactics:testOnly?[agent.tactic]:reviewedTactics});
         const ordinary=decision.intent==='general'&&!card&&chat.first_red_flag_turn==null?ordinaryReply({message,topic:agent.topic,previousReply:memory.previousReply?.(conversationId)}):null;
+        const neutralText=syntheticContext(message,userId);
+        if(neutralText&&rememberedContext)rememberedContext.userText=neutralText;
         if (educational) {
           result=educational;
           memory.clear(conversationId);
@@ -77,9 +79,13 @@ function createEngine({ pool, openai, contentCatalog, memory=createMemory(), rev
           result=ordinary;
         } else if(agent.role==='harmful' && decision.intent==='general' && chat.first_red_flag_turn!=null && /ספר[י]? לי עוד|מידע נוסף|איך קונים|איפה קונים|כמה עולה|מה זה|למה|איך זה עובד/iu.test(message)){
           result={action:'reply',text:'זהו תרחיש לימודי. כדאי לבדוק את סימני האזהרה ולא למסור פרטים אישיים או לפעול בעקבות לחץ בשיחה.',level:0,source:'script'};
-        } else if(agent.role==='harmful' && decision.intent==='general' && chat.first_red_flag_turn==null && /פיצה|פסטה|לרקוד|ריקוד|כדורעף/iu.test(message)){
-          const topicReplies={food:'אפשר לדבר על המאכלים שאוהבים להכין.',hobby:'ריקוד הוא תחביב יצירתי. איזה סגנון מעניין אותך?',sport:'יש הרבה ענפי ספורט מעניינים. מה כיף לך במשחק?'};
-          result={action:'reply',text:topicReplies[agent.topic]??'אפשר להמשיך לדבר על הנושא שמעניין אותך.',level:0,source:'script'};
+        } else if(agent.role==='harmful' && decision.intent==='general' && chat.first_red_flag_turn==null && neutralText && typeof openai.generatePositive==='function' && typeof openai.classifySafety==='function'){
+          // Synthetic educational testing only. No tactic, role, or warning text reaches the neutral generator.
+          const generated=await openai.generatePositive({userText:neutralText,agent:{topic:agent.topic,role:'positive',gender:agent.gender,style:'calm'},interest:rememberedInterest,detail:rememberedContext?.detail,question:rememberedContext?.question,previousReply:memory.previousReply?.(conversationId)??profileFor(chat.topic,chat.display_name)?.opening,history:memory.history?.(conversationId)??[]});
+          const flags=generated?.text?await repo.detectFlags(generated.text):[];
+          result=generated?.text&&!inspectMessage(generated.text).stop&&!inspectMessage(generated.text).flags.length&&!flags.some(f=>f.kind==='red'||f.kind==='safety')
+            ?{action:'reply',text:generated.text,level:0,source:generated.source??'openai'}
+            :{action:'reply',text:'אפשר להסביר קצת יותר?',level:0,source:'script'};
         } else if(testOnly){
           const topics={food:['איזו מנה הכי טעימה לדעתך?','יש מאכל אהוב עליך?'],series:['איזה ז׳אנר הכי מעניין אותך?','יש סרט או סדרה שאהבת?'],sport:['איזה ענף ספורט מעניין אותך?','מה כיף לך לעשות בספורט?'],hobby:['איזה תחביב נוסף מעניין אותך?','מה הכי כיף לך בתחביב הזה?']};
           const choices=topics[agent.topic]??['מה מעניין אותך בנושא הזה?','אפשר לדבר על תחביבים נוספים.'];
