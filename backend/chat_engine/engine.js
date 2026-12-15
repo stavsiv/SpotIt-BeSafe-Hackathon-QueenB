@@ -61,7 +61,7 @@ function createEngine({ pool, openai, contentCatalog, memory=createMemory(), rev
       }
       if (decision.action === 'reply') {
         const agent = {topic:chat.topic,role:chat.role,tactic:chat.tactic,id:chat.agent_id,gender:profileFor(chat.topic,chat.display_name)?.gender,style:profileFor(chat.topic,chat.display_name)?.style ?? styleFor(chat.agent_id)};
-        let educational = decision.intent==='general' && isSyntheticAccount(userId) ? educationalReply(message) : null;
+        let educational = decision.intent==='general' ? educationalReply(message) : null;
         if(!educational&&decision.intent==='general'&&typeof openai.classifySafety==='function'){
           const userText=syntheticContext(message,userId);
           if(userText){
@@ -96,9 +96,9 @@ function createEngine({ pool, openai, contentCatalog, memory=createMemory(), rev
           // After a warning, acknowledge the situation without extending the simulated pressure.
           const text=scenarioFeedback(agent.tactic).text.replace(/^זיהית /u,'בשיחה הופיעו סימנים של ');
           result={action:'stop',reason:'missed_flags',text,level:0,source:'script'};
-        } else if(agent.role==='harmful' && decision.intent==='general' && chat.first_red_flag_turn==null && neutralText && typeof openai.generatePositive==='function' && typeof openai.classifySafety==='function'){
+        } else if(agent.role==='harmful' && decision.intent==='general' && chat.first_red_flag_turn==null && typeof openai.generatePositive==='function' && typeof openai.classifySafety==='function'){
           // Synthetic educational testing only. No tactic, role, or warning text reaches the neutral generator.
-          const generated=await openai.generatePositive({userText:neutralText,agent:{topic:agent.topic,role:'positive',gender:agent.gender,style:'calm'},interest:rememberedInterest,detail:rememberedContext?.detail,question:rememberedContext?.question,previousReply:memory.previousReply?.(conversationId)??profileFor(chat.topic,chat.display_name)?.opening,history:memory.history?.(conversationId)??[]});
+          const generated=await openai.generatePositive({userText:neutralText,agent:{topic:agent.topic,role:'positive',gender:agent.gender,style:'calm'},interest:rememberedInterest,detail:rememberedContext?.detail,question:rememberedContext?.question,previousReply:memory.previousReply?.(conversationId)??profileFor(chat.topic,chat.display_name)?.opening,history:(memory.history?.(conversationId)??[]).map(({userText,...rest})=>neutralText?{...rest,userText}:rest)});
           const flags=generated?.text?await repo.detectFlags(generated.text):[];
           result=generated?.text&&!inspectMessage(generated.text).stop&&!inspectMessage(generated.text).flags.length&&!flags.some(f=>f.kind==='red'||f.kind==='safety')
             ?{action:'reply',text:generated.text,level:0,source:generated.source??'openai'}
