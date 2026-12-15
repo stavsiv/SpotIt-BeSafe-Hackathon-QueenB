@@ -34,6 +34,8 @@ test('three reviewed warning turns lead to automatic summary on next message',as
  assert.equal(result.reason,'missed_flags');
  assert.equal(result.summary.missedFlags,3);
  assert.equal(result.summary.agent.role,'harmful');
+ assert.equal(result.summary.learning.title,'זיהוי בקשה לשמור סוד');
+ assert.match(result.summary.learning.text,/מבוגר/);
  assert.deepEqual(events.map(e=>e.turn),[3,5,7]);
  assert.deepEqual(result.summary.timeline.map(e=>e.turn),[3,5,7]);
  assert.ok(calls.some(([sql])=>sql.startsWith('UPDATE conversations SET summary_json')));
