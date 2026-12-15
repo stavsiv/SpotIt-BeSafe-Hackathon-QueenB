@@ -6,6 +6,7 @@ const { profileFor } = require('./characters');
 const { createFlagRepository } = require('./flags');
 const { preCheck, postCheck } = require('./supervisor');
 const { inspectMessage } = require('./safety');
+const { scenarioFeedback } = require('./report');
 const { classifyInterest, classifyQuestion, classifyDetail } = require('./context');
 
 const {createMemory,styleFor}=require('./memory');
@@ -123,7 +124,8 @@ function createEngine({ pool, openai, contentCatalog, memory=createMemory(), rev
       let automaticSummary;
       if(stopped&&result.reason==='missed_flags'){
         const {rows:timeline}=await client.query("SELECT e.turn_no AS turn,e.sender,f.key,f.kind,f.name_he,f.tip_he FROM flag_events e JOIN flag_types f ON f.id=e.flag_type_id WHERE e.conversation_id=$1 AND e.sender='agent' AND f.kind='red' ORDER BY e.turn_no",[conversationId]);
-        const summary={code:'A',title:'התרגול הסתיים',text:result.text,agent:{role:chat.role,tactic:chat.tactic},timeline:timeline.map(x=>({turn:x.turn,sender:x.sender,key:x.key,kind:x.kind,nameHe:x.name_he,tipHe:x.tip_he})),missedFlags:new Set(timeline.map(x=>x.turn)).size,tips:timeline.map(({name_he,tip_he})=>({name_he,tip_he}))};
+        const learning=scenarioFeedback(chat.tactic);
+        const summary={code:'A',title:'התרגול הסתיים',text:result.text,learning,agent:{role:chat.role,tactic:chat.tactic},timeline:timeline.map(x=>({turn:x.turn,sender:x.sender,key:x.key,kind:x.kind,nameHe:x.name_he,tipHe:x.tip_he})),missedFlags:new Set(timeline.map(x=>x.turn)).size,tips:timeline.map(({name_he,tip_he})=>({name_he,tip_he}))};
         automaticSummary=summary;
         await client.query('UPDATE conversations SET summary_json=$2::jsonb WHERE id=$1',[conversationId,JSON.stringify(summary)]);
       }
