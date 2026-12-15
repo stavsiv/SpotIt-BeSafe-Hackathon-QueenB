@@ -1,8 +1,8 @@
 const interests = {
-  hobby: { dancing: /ריקוד|לרקוד|רוקד|dance|dancing/iu, photography: /צילום|לצלם|מצלמ|photography/iu, art: /ציור|לצייר|drawing/iu, music: /מוזיקה|מוסיקה|music/iu },
-  sport: { basketball: /כדורסל|basketball/iu, football: /כדורגל|football|soccer/iu, swimming: /שחייה|לשחות|swimming/iu },
-  food: { pasta: /פסטה|pasta/iu, baking: /אפייה|לאפות|baking/iu },
-  series: { action: /אקשן|action/iu, comedy: /קומדיה|מצחיק|comedy/iu, animation: /אנימציה|animation/iu },
+  hobby: { reading: /קריאה|לקרוא|reading/iu, gaming: /משחקי מחשב|gaming/iu, nature: /נוף|טבע|nature/iu, dancing: /ריקוד|לרקוד|רוקד|dance|dancing/iu, photography: /צילום|לצלם|מצלמ|photography/iu, art: /ציור|לצייר|drawing/iu, music: /מוזיקה|מוסיקה|music/iu },
+  sport: { volleyball: /כדורעף|volleyball/iu, tennis: /טניס|tennis/iu, running: /ריצה|לרוץ|running/iu, basketball: /כדורסל|basketball/iu, football: /כדורגל|football|soccer/iu, swimming: /שחייה|לשחות|swimming/iu },
+  food: { pizza: /פיצה|pizza/iu, salad: /סלט|salad/iu, chocolate: /שוקולד|chocolate/iu, pasta: /פסטה|pasta/iu, baking: /אפייה|לאפות|baking/iu },
+  series: { fantasy: /פנטזיה|fantasy/iu, mystery: /מסתורין|בלש|mystery/iu, adventure: /הרפתקאות|adventure/iu, action: /אקשן|action/iu, comedy: /קומדיה|מצחיק|comedy/iu, animation: /אנימציה|animation/iu },
   body: { music: /מוזיקה|music/iu }
 };
 function classifyInterest(topic, message, intent) {
