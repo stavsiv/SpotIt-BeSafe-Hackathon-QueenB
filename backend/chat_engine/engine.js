@@ -128,7 +128,7 @@ function createEngine({ pool, openai, contentCatalog, memory=createMemory(), rev
         await client.query('UPDATE conversations SET summary_json=$2::jsonb WHERE id=$1',[conversationId,JSON.stringify(summary)]);
       }
       await client.query('COMMIT');
-      if(stopped || result.type==='educational_card' || decision.intent!=='general') memory.clear(conversationId);
+      if(stopped || result.type==='educational_card' || result.type==='agent_scenario' || decision.intent!=='general') memory.clear(conversationId);
       else memory.remember(conversationId,rememberedInterest,selectedId,chat.role==='positive'?result.text:undefined,rememberedContext);
       // Never return agent red-flag metadata during play: it would reveal the answer.
       return {text:result.text,type:result.type,summary:automaticSummary,ended:stopped,reason:stopped?result.reason:undefined,turn,
