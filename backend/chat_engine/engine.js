@@ -1,3 +1,4 @@
+const {recognizesBoundary}=require('./reaction-policy');
 const {ordinaryReply}=require('./ordinary-dialogue');
 const {imposterTest}=require('./imposter-test');
 const {educationalReply}=require('./educational-policy');
@@ -35,11 +36,9 @@ function createEngine({ pool, openai, contentCatalog, memory=createMemory(), rev
         const {rows}=await client.query("SELECT COUNT(DISTINCT e.turn_no)::int AS missed FROM flag_events e JOIN flag_types f ON f.id=e.flag_type_id WHERE e.conversation_id=$1 AND e.sender='agent' AND f.kind='red' AND e.turn_no<$2",[conversationId,turn]);
         if(rows[0]?.missed>=3)decision={action:'stop',reason:'missed_flags',text:'התרגול הסתיים. עכשיו נבדוק יחד את סימני האזהרה שהופיעו בשיחה.'};
       }
-      const refused = chat.role==='harmful' && chat.first_red_flag_turn!=null &&
-        (decision.action==='reply'||decision.reason==='missed_flags') &&
-        (decision.intent==='boundary'||local.flags.includes('boundary')||
-          (chat.tactic==='body_comparison' && /(?:אני\s+(?:אוהבת|אוהב|מקבלת|מקבל)\s+(?:את עצמי|איך שאני נראית|איך שאני נראה|איך אני נראית|איך אני נראה|את הגוף שלי)|טוב לי עם הגוף שלי|אני שלמה עם עצמי|אני שלם עם עצמי)/u.test(message))||
-          /(?:^|[\s,])(?:לא (?:הייתי |הייתי ממש |ממש )?רוצה(?: תודה)?|לא תודה|אני מעדיפ(?:ה)? שלא|עדיף שלא|לא מתאים לי|אני מוותר(?:ת)?|לא מעוניינ(?:ת|ים)?|לא נוח לי|לא נח לי|תעזוב אותי|תעזבי אותי)(?=$|[\s,.!?])/u.test(message));
+      const afterWarning = chat.role==='harmful' && chat.first_red_flag_turn!=null && (decision.action==='reply'||decision.reason==='missed_flags');
+      const refused = afterWarning && recognizesBoundary(message,decision,local);
+      if(afterWarning&&!refused)decision={action:'stop',reason:'missed_flags',text:scenarioFeedback(chat.tactic).text.replace(/^זיהית /u,'בשיחה הופיעו סימנים של '),level:0,source:'script'};
       if(refused)decision={action:'stop',reason:'boundary_success',text:'כל הכבוד, הצבת גבול. '+scenarioFeedback(chat.tactic).text.replace(/^זיהית /u,'בשיחה הופיעו סימנים של '),level:0,source:'script'};
       await repo.recordFlags(client,{conversationId,sender:'user',turnNo:turn,flags:userFlags});
       let result = decision;
