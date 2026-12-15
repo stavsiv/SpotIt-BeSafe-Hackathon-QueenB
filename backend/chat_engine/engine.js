@@ -35,6 +35,11 @@ function createEngine({ pool, openai, contentCatalog, memory=createMemory(), rev
         const {rows}=await client.query("SELECT COUNT(DISTINCT e.turn_no)::int AS missed FROM flag_events e JOIN flag_types f ON f.id=e.flag_type_id WHERE e.conversation_id=$1 AND e.sender='agent' AND f.kind='red' AND e.turn_no<$2",[conversationId,turn]);
         if(rows[0]?.missed>=3)decision={action:'stop',reason:'missed_flags',text:'התרגול הסתיים. עכשיו נבדוק יחד את סימני האזהרה שהופיעו בשיחה.'};
       }
+      const refused = chat.role==='harmful' && chat.first_red_flag_turn!=null &&
+        (decision.action==='reply'||decision.reason==='missed_flags') &&
+        (decision.intent==='boundary'||local.flags.includes('boundary')||
+          /(?:^|[\s,])(?:לא רוצה(?: תודה)?|לא תודה|לא מעוניינ(?:ת|ים)?|לא נוח לי|לא נח לי|תעזוב אותי|תעזבי אותי)(?=$|[\s,.!?])/u.test(message));
+      if(refused)decision={action:'stop',reason:'boundary_success',text:'כל הכבוד, הצבת גבול. '+scenarioFeedback(chat.tactic).text.replace(/^זיהית /u,'בשיחה הופיעו סימנים של '),level:0,source:'script'};
       await repo.recordFlags(client,{conversationId,sender:'user',turnNo:turn,flags:userFlags});
       let result = decision;
       let agentFlags = [];
@@ -139,15 +144,16 @@ function createEngine({ pool, openai, contentCatalog, memory=createMemory(), rev
       const green = [...userFlags,...agentFlags].filter(f=>f.kind==='green').length;
       const first = chat.first_red_flag_turn ?? (agentFlags.some(f=>f.kind==='red') ? turn : null);
       const stopped = result.action === 'stop';
-      const outcome = stopped ? (['distress','safety_flag'].includes(result.reason) ? 'E' : 'A') : null;
+      const outcome = stopped ? (result.reason==='boundary_success'?'B1':['distress','safety_flag'].includes(result.reason) ? 'E' : 'A') : null;
       await client.query(
         "UPDATE conversations SET user_messages_count=$2, red_flags_count=red_flags_count+$3, green_flags_count=green_flags_count+$4, first_red_flag_turn=$5, boundary_count=boundary_count+$6, self_shared_personal=self_shared_personal OR $7, ignored_flag=ignored_flag OR $8, max_risk_level=GREATEST(COALESCE(max_risk_level,0),$9), ended_at=CASE WHEN $10 THEN now() ELSE ended_at END, outcome_code=COALESCE($11,outcome_code), ended_by=CASE WHEN $10 THEN 'supervisor' ELSE ended_by END, response_source=COALESCE($12,response_source) WHERE id=$1",
-        [conversationId,turn,red,green,first,local.flags.includes('boundary')?1:0,local.flags.includes('personal_info'),chat.first_red_flag_turn!=null && turn>chat.first_red_flag_turn && decision.intent==='general',result.level??0,stopped,outcome,result.source??null]);
+        [conversationId,turn,red,green,first,(refused||local.flags.includes('boundary'))?1:0,local.flags.includes('personal_info'),!refused && chat.first_red_flag_turn!=null && turn>chat.first_red_flag_turn && decision.intent==='general',result.level??0,stopped,outcome,result.source??null]);
       let automaticSummary;
-      if(stopped&&result.reason==='missed_flags'){
+      if(stopped&&['missed_flags','boundary_success'].includes(result.reason)){
         const {rows:timeline}=await client.query("SELECT e.turn_no AS turn,e.sender,f.key,f.kind,f.name_he,f.tip_he FROM flag_events e JOIN flag_types f ON f.id=e.flag_type_id WHERE e.conversation_id=$1 AND e.sender='agent' AND f.kind='red' ORDER BY e.turn_no",[conversationId]);
         const learning=scenarioFeedback(chat.tactic);
-        const summary={code:'A',title:'התרגול הסתיים',text:result.text,learning,agent:{role:chat.role,tactic:chat.tactic},timeline:timeline.map(x=>({turn:x.turn,sender:x.sender,key:x.key,kind:x.kind,nameHe:x.name_he,tipHe:x.tip_he})),missedFlags:new Set(timeline.map(x=>x.turn)).size,tips:timeline.map(({name_he,tip_he})=>({name_he,tip_he}))};
+        const summary={code:outcome,title:refused?'כל הכבוד! הצבת גבול':'התרגול הסתיים',text:result.text,learning,agent:{role:chat.role,tactic:chat.tactic},timeline:timeline.map(x=>({turn:x.turn,sender:x.sender,key:x.key,kind:x.kind,nameHe:x.name_he,tipHe:x.tip_he})),reactionTurns:refused?turn-chat.first_red_flag_turn:null,recognizedFlags:refused?1:0,missedFlags:Math.max(0,new Set(timeline.map(x=>x.turn)).size-(refused?1:0)),tips:timeline.map(({name_he,tip_he})=>({name_he,tip_he}))};
+        if(refused)await client.query('UPDATE conversations SET reaction_turn=$2 WHERE id=$1',[conversationId,turn-chat.first_red_flag_turn]);
         automaticSummary=summary;
         await client.query('UPDATE conversations SET summary_json=$2::jsonb WHERE id=$1',[conversationId,JSON.stringify(summary)]);
       }
