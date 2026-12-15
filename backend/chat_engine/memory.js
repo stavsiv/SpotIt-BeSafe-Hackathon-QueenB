@@ -1,5 +1,5 @@
 const STYLES=['warm','playful','calm','concise'];
-const INTERESTS=new Set(['general','action','dancing','photography','art','music','basketball','football','swimming','pasta','baking','comedy','animation']);
+const INTERESTS=new Set(['volleyball','tennis','running','pizza','salad','chocolate','reading','gaming','nature','fantasy','mystery','adventure','general','action','dancing','photography','art','music','basketball','football','swimming','pasta','baking','comedy','animation']);
 function styleFor(agentId) {
   let hash=0;
   for(const ch of String(agentId)) hash=(hash*31+ch.charCodeAt(0))>>>0;
