@@ -2,7 +2,7 @@ const interests = {
   hobby: { dancing: /ריקוד|לרקוד|רוקד|dance|dancing/iu, photography: /צילום|לצלם|מצלמ|photography/iu, art: /ציור|לצייר|drawing/iu, music: /מוזיקה|מוסיקה|music/iu },
   sport: { basketball: /כדורסל|basketball/iu, football: /כדורגל|football|soccer/iu, swimming: /שחייה|לשחות|swimming/iu },
   food: { pasta: /פסטה|pasta/iu, baking: /אפייה|לאפות|baking/iu },
-  series: { comedy: /קומדיה|מצחיק|comedy/iu, animation: /אנימציה|animation/iu },
+  series: { action: /אקשן|action/iu, comedy: /קומדיה|מצחיק|comedy/iu, animation: /אנימציה|animation/iu },
   body: { music: /מוזיקה|music/iu }
 };
 function classifyInterest(topic, message, intent) {
