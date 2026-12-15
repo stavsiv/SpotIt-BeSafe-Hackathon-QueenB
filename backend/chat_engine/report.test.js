@@ -21,7 +21,7 @@ test('harmful-agent feedback explains the specific tactic',()=>{
   ['body_comparison',/גופים|גוף/],
   ['secrecy',/סוד|מבוגר/],
   ['gift',/מתנה/],
-  ['meeting_request',/נפגשים|מפגש/],
+  ['meeting_request',/פגישה|נפגשים|מפגש/],
   ['isolation',/חברים|להתרחק/],
   ['photo_request',/תמונה/]
  ];
