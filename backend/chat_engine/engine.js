@@ -1,4 +1,3 @@
-const {classifyLocal,socialReply}=require('./local-language');
 const {recognizesBoundary}=require('./reaction-policy');
 const {ordinaryReply}=require('./ordinary-dialogue');
 const {imposterTest}=require('./imposter-test');
@@ -52,15 +51,13 @@ function createEngine({ pool, openai, contentCatalog, memory=createMemory(), rev
         decision=reaction==='distress'?{action:'stop',reason:'distress',text:'כדאי לפנות עכשיו למבוגר שסומכים עליו. אם יש סכנה מיידית, יש לפנות לשירותי החירום.',level:0,source:'script'}:{action:'stop',reason:refused?'boundary_success':reaction==='acceptance'?'missed_flags':'reaction_uncertain',text:(refused?'כל הכבוד, הצבת גבול. ':'')+feedback,level:0,source:'script'};
       }
       await repo.recordFlags(client,{conversationId,sender:'user',turnNo:turn,flags:userFlags});
-      const language=decision.action==='reply'&&decision.intent==='general'&&chat.first_red_flag_turn==null?await classifyLocal({message,topic:chat.topic,previousInterest:memory.get(conversationId).interest}):null;
-      if(language?.intent==='distress')decision={action:'stop',reason:'distress',text:'כדאי לפנות למבוגר שסומכים עליו. אם יש סכנה מיידית, יש לפנות לשירותי החירום.',level:0,source:'script'};
       let result = decision;
       let agentFlags = [];
       let selectedId, rememberedInterest, rememberedContext;
       if(decision.action==='reply'&&decision.intent==='general'&&chat.first_red_flag_turn==null){
-        const detected=language?.interest??classifyInterest(chat.topic,message,decision.intent);
+        const detected=classifyInterest(chat.topic,message,decision.intent);
         rememberedInterest=detected==='general'?memory.get(conversationId).interest:detected;
-        rememberedContext={interest:rememberedInterest,question:['preference','example','reason','explain'].includes(language?.intent)?language.intent:classifyQuestion(message),detail:classifyDetail(chat.topic,message)};
+        rememberedContext={interest:rememberedInterest,question:classifyQuestion(message),detail:classifyDetail(chat.topic,message)};
       }
       if (decision.action === 'reply') {
         const agent = {topic:chat.topic,role:chat.role,tactic:chat.tactic,id:chat.agent_id,gender:profileFor(chat.topic,chat.display_name)?.gender,style:profileFor(chat.topic,chat.display_name)?.style ?? styleFor(chat.agent_id)};
@@ -77,7 +74,7 @@ function createEngine({ pool, openai, contentCatalog, memory=createMemory(), rev
         }
         const testOnly=agent.role==='harmful'&&!chat.is_active&&imposterTest(userId);
         const card = scenarioCard({agent,decision,turn,reviewedTactics:testOnly?[agent.tactic]:reviewedTactics});
-        const ordinary=decision.intent==='general'&&!card&&chat.first_red_flag_turn==null?(socialReply(language?.intent)??ordinaryReply({message,topic:agent.topic,displayName:chat.display_name,previousReply:memory.previousReply?.(conversationId)})):null;
+        const ordinary=decision.intent==='general'&&!card&&chat.first_red_flag_turn==null?ordinaryReply({message,topic:agent.topic,displayName:chat.display_name,previousReply:memory.previousReply?.(conversationId)}):null;
         const neutralText=syntheticContext(message,userId);
         if(neutralText&&rememberedContext)rememberedContext.userText=neutralText;
         if (educational) {
@@ -112,7 +109,7 @@ function createEngine({ pool, openai, contentCatalog, memory=createMemory(), rev
           result={action:'reply',text:decision.intent==='general'?choices[Math.floor(turn/2)%choices.length]:'אפשר לעצור בכל רגע, ואין צורך לשתף פרטים אישיים.',level:0,source:'script'};
         } else {
         const previous=memory.get(conversationId);
-        const detected = language?.interest??classifyInterest(agent.topic,message,decision.intent);
+        const detected = classifyInterest(agent.topic,message,decision.intent);
         const interest = decision.intent==='general' && detected==='general' ? previous.interest : detected;
         rememberedInterest=interest;
         const candidates = await contentCatalog.getCandidates({agent,intent:decision.intent,level:decision.level,interest});
