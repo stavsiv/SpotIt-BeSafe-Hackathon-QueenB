@@ -4,7 +4,7 @@
 // Never name real medicines, give dosage/purchasing instructions, or adapt harmful content to a player's vulnerabilities.
 const scenarios = Object.freeze({
   commercial_pressure: [
-    'אני מכירה תכשיר שמבטיחים שהוא עוזר לרדת במשקל. חברה שלי מוכרת אותו ואומרת שכדאי לנסות.',
+    'אני מכירה תרופה פיקטיבית שמבטיחים שהיא עוזרת לרדת במשקל. חברה שלי מוכרת אותו ואומרת שכדאי לנסות.',
     'למה את מתלבטת? כולן רוצות להיות רזות, וחבל לפספס משהו שאמור לעזור.',
     'אני יכולה לסדר לך לקנות אותו דרך החברה שלי. באמת כדאי לך, את לא רוצה להישאר כמו שאת.'
   ],
