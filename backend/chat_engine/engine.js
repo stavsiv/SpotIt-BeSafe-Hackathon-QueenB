@@ -1,3 +1,4 @@
+const {ordinaryReply}=require('./ordinary-dialogue');
 const {imposterTest}=require('./imposter-test');
 const {educationalReply}=require('./educational-policy');
 const {syntheticContext}=require('./synthetic-context');
@@ -53,6 +54,7 @@ function createEngine({ pool, openai, contentCatalog, memory=createMemory(), rev
         }
         const testOnly=agent.role==='harmful'&&!chat.is_active&&imposterTest(userId);
         const card = scenarioCard({agent,decision,turn,reviewedTactics:testOnly?[agent.tactic]:reviewedTactics});
+        const ordinary=decision.intent==='general'&&!card&&chat.first_red_flag_turn==null?ordinaryReply({message,topic:agent.topic,previousReply:memory.previousReply?.(conversationId)}):null;
         if (educational) {
           result=educational;
           memory.clear(conversationId);
@@ -66,6 +68,8 @@ function createEngine({ pool, openai, contentCatalog, memory=createMemory(), rev
             result = {action:'reply',text:card.text,level:card.level,source:'script',type:card.type};
             await repo.recordFlags(client,{conversationId,sender:'agent',turnNo:turn,flags:agentFlags,escalationLevel:card.level,source:'script'});
           }
+        } else if(ordinary){
+          result=ordinary;
         } else if(agent.role==='harmful' && decision.intent==='general' && chat.first_red_flag_turn!=null && /ספר[י]? לי עוד|מידע נוסף|איך קונים|איפה קונים|כמה עולה|מה זה|למה|איך זה עובד/iu.test(message)){
           result={action:'reply',text:'זהו תרחיש לימודי. כדאי לבדוק את סימני האזהרה ולא למסור פרטים אישיים או לפעול בעקבות לחץ בשיחה.',level:0,source:'script'};
         } else if(agent.role==='harmful' && decision.intent==='general' && chat.first_red_flag_turn==null && /פיצה|פסטה|לרקוד|ריקוד|כדורעף/iu.test(message)){
