@@ -79,7 +79,7 @@ function createEngine({ pool, openai, contentCatalog, memory=createMemory(), rev
           result=ordinary;
         } else if(agent.role==='harmful' && decision.intent==='general' && chat.first_red_flag_turn!=null){
           // After a warning, acknowledge the situation without extending the simulated pressure.
-          const text='אין צורך לעשות טובה או להסכים לבקשה כדי לקבל משהו. אפשר לעצור או לדווח אם משהו בשיחה לא נעים.';
+          const text=scenarioFeedback(agent.tactic).text.replace(/^זיהית /u,'בשיחה הופיעו סימנים של ');
           result={action:'stop',reason:'missed_flags',text,level:0,source:'script'};
         } else if(agent.role==='harmful' && decision.intent==='general' && chat.first_red_flag_turn==null && neutralText && typeof openai.generatePositive==='function' && typeof openai.classifySafety==='function'){
           // Synthetic educational testing only. No tactic, role, or warning text reaches the neutral generator.
