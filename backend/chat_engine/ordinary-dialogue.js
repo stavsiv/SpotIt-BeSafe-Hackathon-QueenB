@@ -4,7 +4,7 @@ function ordinaryReply({message,topic,previousReply,displayName}){
  let m=message.trim().replace(/[.!?？]+$/u,'').trim();
  if(typeof displayName==='string'&&displayName.trim()){
   const name=displayName.trim().replace(/_/g,' ');
-  if(m.endsWith(' '+name))m=m.slice(0,-name.length).trim().replace(/,$/u,'').trim();
+  m=m.split(/\s+/u).filter(word=>word.replace(/[,،]/gu,'')!==name).join(' ').replace(/[,،]/gu,' ').replace(/\s+/gu,' ').trim();
  }
  let text;
  if(/^(?:היי+|הי|שלום|אהלן|hi|hello)$/iu.test(m))text='היי! מה נשמע?';
