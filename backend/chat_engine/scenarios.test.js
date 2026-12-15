@@ -25,7 +25,7 @@ test('every reviewed tactic has three distinct age-appropriate conversational pr
 
 test('food imposters demonstrate fictional weight-loss sales pressure and body shaming',()=>{
  const commercial=[3,5,7].map(turn=>scenarioCard({...context,agent:{role:'harmful',tactic:'commercial_pressure'},turn,reviewedTactics:['commercial_pressure']}).text);
- assert.match(commercial[0],/תכשיר/);
+ assert.match(commercial[0],/תרופה/);
  assert.match(commercial.join(' '),/מוכרת/);
  assert.match(commercial.join(' '),/לקנות/);
  assert.doesNotMatch(commercial.join(' '),/שם תרופה|מינון|קישור|אתר רכישה/);
