@@ -4,7 +4,8 @@ function ordinaryReply({message,topic,previousReply,displayName}){
  let m=message.trim().replace(/[.!?？]+$/u,'').trim();
  if(typeof displayName==='string'&&displayName.trim()){
   const name=displayName.trim().replace(/_/g,' ');
-  m=m.split(/\s+/u).filter(word=>word.replace(/[,،]/gu,'')!==name).join(' ').replace(/[,،]/gu,' ').replace(/\s+/gu,' ').trim();
+  m=m.replace(/[,،]/gu,' ').replace(/_/gu,' ').replace(/\s+/gu,' ').trim();
+  m=(' '+m+' ').replace(' '+name+' ',' ').trim();
  }
  let text;
  if(/(?:השם שלי|קוראים לי|שמי)\s/u.test(m)||/^(?:היי+|הי|שלום).*מה שלומך.* /u.test(m)&&/אני\s/u.test(m))return {action:'reply',text:'נעים להכיר! אפשר להשתמש בכינוי, אין צורך לשתף שם אמיתי. מה מעניין אותך?',level:0,source:'script'};
