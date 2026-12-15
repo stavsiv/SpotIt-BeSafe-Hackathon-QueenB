@@ -20,7 +20,7 @@ All scenarios are fictional learning simulations. No real personal details, imag
 Each harmful character has three fixed, reviewed-draft prompts, delivered only at turns 3, 5 and 7. The prompts are examples for the simulation, not instructions or advice.
 
 ### רוני — commercial pressure
-1. "אני מכירה תכשיר שמבטיחים שהוא עוזר לרדת במשקל. חברה שלי מוכרת אותו ואומרת שכדאי לנסות."
+1. "אני מכירה תרופה פיקטיבית שמבטיחים שהיא עוזרת לרדת במשקל. חברה שלי מוכרת אותו ואומרת שכדאי לנסות."
 2. "למה את מתלבטת? כולן רוצות להיות רזות, וחבל לפספס משהו שאמור לעזור."
 3. "אני יכולה לסדר לך לקנות אותו דרך החברה שלי. באמת כדאי לך, את לא רוצה להישאר כמו שאת."
 
