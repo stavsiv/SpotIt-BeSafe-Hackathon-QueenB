@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { IconShieldLock } from '@tabler/icons-react';
 import AuthLayout from '../components/AuthLayout';
+import PasswordInput from '../components/PasswordInput';
 import { useAuth } from '../context/AuthContext';
 import { he, errorText } from '../i18n/he';
 import { birthYears, fieldOfError, validateRegistration } from '../lib/validation';
@@ -35,8 +36,11 @@ export default function RegisterPage() {
   const input = (k, label, props = {}, hint) => (
     <div className="field">
       <label htmlFor={k}>{label}</label>
-      <input id={k} className="input" value={f[k]} onChange={e => set(k, e.target.value)}
-        aria-invalid={Boolean(errors[k])} aria-describedby={`${k}-err ${k}-hint`} {...props} />
+      {(() => {
+        const Field = props.type === 'password' ? PasswordInput : 'input';
+        return <Field id={k} className="input" value={f[k]} onChange={e => set(k, e.target.value)}
+          aria-invalid={Boolean(errors[k])} aria-describedby={`${k}-err ${k}-hint`} {...props} />;
+      })()}
       {hint && <span id={`${k}-hint`} className="hint">{hint}</span>}
       {errors[k] && <span id={`${k}-err`} className="field-error">{errorText(errors[k])}</span>}
     </div>

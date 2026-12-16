@@ -4,22 +4,24 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node --test chat_engine/*.test.js auth/*.test.js",
+    "test": "node --test chat_engine/*.test.js auth/*.test.js analytics/*.test.js",
     "start": "node server.js",
-    "create-operator": "node scripts/create_operator.js"
+    "create-operator": "node scripts/create_operator.js",
+    "seed-demo-analytics": "node scripts/seed_demo_analytics.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
+    "@electric-sql/pglite": "^0.6.3",
     "bcryptjs": "^3.0.3",
     "cookie-parser": "^1.4.7",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
-    "express-rate-limit": "^8.7.5",
+    "express-rate-limit": "^8.7.6",
     "jsonwebtoken": "^9.0.3",
-    "openai": "^7.71.0",
+    "openai": "^7.76.0",
     "pg": "^8.23.1"
   }
 }
