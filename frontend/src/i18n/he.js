@@ -48,6 +48,23 @@ export const he = {
     tipsTitle: 'מה כדאי לזכור',
     privacy: 'הציטוטים כאן מוצגים רק אצלך ולא נשמרים. בשרת נשמרים רק הדגלים.'
   },
+  coach: {
+    title: 'המאמן שלך', loading: 'המאמן מסכם את השיחה...',
+    newBadge: 'תג חדש', goalDone: 'השלמת את המטרה', nextGoal: 'המטרה הבאה שלך', myGoal: 'המטרה שלך',
+    progress: (p, t) => `${p} מתוך ${t}`,
+    practice: (name, room) => `תרגל/י עכשיו: שיחה עם ${name} בחדר ${room}`,
+    badgesCount: n => n === 1 ? 'תג אחד' : `${n} תגים`,
+    goals: {
+      spot_red_flag: 'לזהות סימן אזהרה ב־3 שיחות',
+      boundary_early: 'להציב גבול תוך 2 הודעות מהרגע שמשהו מרגיש לא בסדר',
+      no_personal_info: '3 שיחות ברצף בלי לשתף פרטים אישיים',
+      report_when_needed: 'לדווח פעמיים על שיחה שמרגישה לא בסדר'
+    },
+    badges: {
+      first_spot: 'עין פקוחה', sharp_eye: 'עין חדה', quick_boundary: 'גבול מהיר',
+      privacy_keeper: 'שומר/ת פרטיות', all_tactics: 'מכיר/ה את כל הטריקים'
+    }
+  },
   operatorView: {
     banner: 'מצב מפעיל: צפייה בלבד. מפעילים לא מנהלים שיחות עם הדמויות.',
     emptyTitle: 'מצב מפעיל',
