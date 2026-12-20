@@ -9,7 +9,7 @@ import { agentAvatar } from '../lib/avatars';
 import { useAuth } from '../context/AuthContext';
 
 // חלון הצ'אט. טקסט ההודעות נמצא רק ב-state של React ולא נשמר בשום מקום.
-export default function ChatPane({ chat, typing, demo, busy, sound, onSend, onFinish, onNewChat, onRooms, onOpenMenu, onHelp }) {
+export default function ChatPane({ chat, typing, demo, busy, sound, onSend, onFinish, onNewChat, onRooms, onOpenMenu, onHelp, onPractice, onCoach }) {
   const { user } = useAuth();
   const [draft, setDraft] = useState('');
   const endRef = useRef(null);
@@ -75,7 +75,7 @@ export default function ChatPane({ chat, typing, demo, busy, sound, onSend, onFi
               </div>
             ))}
             {typing && <div className="typing" role="status"><span className="dots" aria-hidden="true"><i /><i /><i /></span>{he.chat.typing(chat.agent.name)}</div>}
-            {chat.result?.full && <SummaryView chat={chat} onNewChat={onNewChat} onRooms={onRooms} />}
+            {chat.result?.full && <SummaryView chat={chat} onNewChat={onNewChat} onRooms={onRooms} onPractice={onPractice} onCoach={onCoach} />}
             {chat.result && !chat.result.full && (
               <div className="result card" role="status">
                 <h3>{chat.result.title}</h3>

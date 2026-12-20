@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node --test chat_engine/*.test.js auth/*.test.js analytics/*.test.js",
+    "test": "node --test chat_engine/*.test.js auth/*.test.js analytics/*.test.js agents/*.test.js",
     "start": "node server.js",
     "create-operator": "node scripts/create_operator.js",
     "seed-demo-analytics": "node scripts/seed_demo_analytics.js"

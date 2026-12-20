@@ -1,4 +1,4 @@
-import { IconPencil, IconArrowRight, IconArrowsShuffle } from '@tabler/icons-react';
+import { IconPencil, IconArrowRight, IconArrowsShuffle, IconFlag, IconAward } from '@tabler/icons-react';
 import { he } from '../i18n/he';
 import { useAuth } from '../context/AuthContext';
 import { ORDER, topicOf, toneStyle } from '../lib/topics';
@@ -8,7 +8,7 @@ import Spinner from './Spinner';
 import { tacticOf } from '../lib/tactics';
 
 // חלון הצד: ברכה, כינוי, חדרי הנושא, ואחרי בחירה רשימת המשתמשים/ות בחדר.
-export default function SidePanel({ rooms, room, agents, loadingAgents, activeAgentId, onRoom, onBack, onAgent, onRandom, onProfile, operator = false, agentInfo = {} }) {
+export default function SidePanel({ rooms, room, agents, loadingAgents, activeAgentId, onRoom, onBack, onAgent, onRandom, onProfile, operator = false, agentInfo = {}, coach = null }) {
   const { user } = useAuth();
   const sorted = [...rooms].sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
   return (
@@ -20,6 +20,15 @@ export default function SidePanel({ rooms, room, agents, loadingAgents, activeAg
           <button className="nick-edit" onClick={onProfile} aria-label={he.profile.edit} title={he.profile.edit}><IconPencil size={16} /></button>
         </div>
         <p className="tagline">{he.tagline}</p>
+        {!operator && coach?.goal && (
+          <div className="my-goal">
+            <div className="my-goal-row"><IconFlag size={15} aria-hidden="true" /><span>{he.coach.myGoal}: {he.coach.goals[coach.goal.kind]}</span></div>
+            <div className="my-goal-row hint">
+              <span>{he.coach.progress(coach.goal.progress, coach.goal.target)}</span>
+              {coach.badges?.length > 0 && <span className="my-badges" title={coach.badges.map(b => he.coach.badges[b.badge]).join(', ')}><IconAward size={15} aria-hidden="true" />{he.coach.badgesCount(coach.badges.length)}</span>}
+            </div>
+          </div>
+        )}
       </section>
 
       {!room ? (

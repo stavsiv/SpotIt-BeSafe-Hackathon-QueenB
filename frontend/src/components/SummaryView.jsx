@@ -1,5 +1,6 @@
 import { IconFlag, IconFlagFilled, IconSparkles, IconMasksTheater, IconBulb, IconArrowRight, IconMessagePlus } from '@tabler/icons-react';
 import Avatar from './Avatar';
+import CoachCard from './CoachCard';
 import { he } from '../i18n/he';
 import { agentAvatar } from '../lib/avatars';
 import { tacticOf } from '../lib/tactics';
@@ -8,7 +9,7 @@ import { useAuth } from '../context/AuthContext';
 const GOOD = ['B1', 'C'];
 
 // מסך הסיכום בסוף שיחה. הדגלים וסוג הדמות מגיעים מהשרת; הציטוטים מגיעים מהזיכרון של הדפדפן בלבד.
-export default function SummaryView({ chat, onNewChat, onRooms }) {
+export default function SummaryView({ chat, onNewChat, onRooms, onPractice, onCoach }) {
   const { user } = useAuth();
   const s = chat.result;
   const timeline = s.timeline ?? [];
@@ -45,6 +46,8 @@ export default function SummaryView({ chat, onNewChat, onRooms }) {
           </div>
         </section>
       )}
+
+      <CoachCard conversationId={chat.id} onPractice={onPractice} onLoaded={onCoach} />
 
       {s.timeline && (
         <section className="sum-card" aria-labelledby="tl-title">
