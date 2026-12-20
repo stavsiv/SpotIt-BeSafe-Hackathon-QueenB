@@ -1,0 +1,10 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const os=require('node:os');
+const path=require('node:path');
+const {loadReviewConfig}=require('./review-config');
+const {draftResponses}=require('./catalog');
+test('missing manifest disables all reviewed content',()=>assert.deepEqual(loadReviewConfig(),{approvedResponses:[],reviewedTactics:[]}));
+test('manifest permits only explicitly selected IDs',()=>{const dir=fs.mkdtempSync(path.join(os.tmpdir(),'spotit-review-'));try{const file=path.join(dir,'review.json');const id=draftResponses[0].id;fs.writeFileSync(file,JSON.stringify({reviewReference:'test fixture only',responseIds:[id],scenarioTactics:[]}));const config=loadReviewConfig(file);assert.equal(config.approvedResponses.length,1);assert.equal(config.approvedResponses[0].id,id);assert.equal(config.approvedResponses[0].reviewed,true);fs.writeFileSync(file,JSON.stringify({reviewReference:'test fixture',responseIds:['unknown'],scenarioTactics:[]}));assert.throws(()=>loadReviewConfig(file));}finally{fs.rmSync(dir,{recursive:true,force:true});}});
+test('scenario characters have neutral drafts for all required intents',()=>{for(const topic of ['food','series','sport','hobby'])for(const intent of ['general','boundary','personal_info'])assert.ok(draftResponses.some(c=>c.topic===topic&&c.role==='harmful'&&c.intent===intent&&c.reviewed===false));});

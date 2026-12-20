@@ -14,3 +14,21 @@ test('missing or unauthorized conversation cannot be reported', async () => {
   assert.deepEqual(calls[1][1], ['chat', 'user']);
   assert.equal(calls[2][0], 'ROLLBACK');
 });
+
+test('harmful-agent feedback explains the specific tactic',()=>{
+ const cases=[
+  ['commercial_pressure',/תרופה|מוצר/],
+  ['body_comparison',/גופים|גוף/],
+  ['secrecy',/סוד|מבוגר/],
+  ['gift',/מתנה/],
+  ['meeting_request',/פגישה|נפגשים|מפגש/],
+  ['isolation',/לבודד|חברים|להתרחק/],
+  ['photo_request',/תמונה/]
+ ];
+ for(const [tactic,pattern] of cases){
+  const result=feedback('harmful',3,tactic);
+  assert.equal(result.code,'B1');
+  assert.match(result.title,pattern);
+  assert.match(result.text,pattern);
+ }
+});

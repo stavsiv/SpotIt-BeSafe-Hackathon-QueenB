@@ -3,3 +3,6 @@
 .env.*
 !.env.example
 node_modules/
+frontend/dist/
+backend/tests/reports/
+backend/content-review.json

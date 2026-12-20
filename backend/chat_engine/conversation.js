@@ -1,3 +1,5 @@
+const {imposterTest}=require('./imposter-test');
+const { profileFor } = require('./characters');
 const { maximumLevel } = require('./safety');
 
 const OPENINGS = Object.freeze({
@@ -22,7 +24,7 @@ function createConversationRepository(pool) {
       );
       if (!users.length) { await client.query('ROLLBACK'); return null; }
       const { rows: agents } = await client.query(
-        "SELECT id, display_name, max_level FROM agents WHERE id = $1 AND topic = $2 AND is_active AND role IN ('positive','harmful') FOR SHARE", [agentId, roomId]
+        "SELECT id, display_name, max_level FROM agents WHERE id = $1 AND topic = $2 AND (is_active OR ($3 AND role='harmful')) AND role IN ('positive','harmful') FOR SHARE", [agentId, roomId,imposterTest(userId)]
       );
       if (!agents.length) { await client.query('ROLLBACK'); return null; }
       const agent = agents[0];
@@ -34,7 +36,7 @@ function createConversationRepository(pool) {
         [userId, agent.id, age, limit]
       );
       await client.query('COMMIT');
-      return { id: rows[0].id, startedAt: rows[0].started_at, agent: { id: agent.id, name: agent.display_name }, openingMessage: { text: openingFor(roomId), sender: 'agent', turn: 0 } };
+      return { id: rows[0].id, startedAt: rows[0].started_at, agent: { id: agent.id, name: agent.display_name }, openingMessage: { text: (profileFor(roomId, agent.display_name)?.opening ?? openingFor(roomId)), sender: 'agent', turn: 0 } };
     } catch (error) {
       await client.query('ROLLBACK');
       throw error;

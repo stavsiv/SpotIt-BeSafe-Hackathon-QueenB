@@ -9,7 +9,7 @@ test('start returns opening without exposing role or storing text',async()=>{
   const calls=[];
   const client={query:async(sql,params)=>{calls.push([sql,params]);return {rows:sql.includes('FROM users')?[{age_band:'12-13'}]:sql.includes('FROM agents')?[{id:'a',display_name:'נועה',max_level:3}]:sql.includes('INSERT')?[{id:'c',started_at:'now'}]:[]};},release(){}};
   const result=await createConversationRepository({connect:async()=>client}).startConversation('u','food','a');
-  assert.deepEqual(result.openingMessage,{text:openingFor('food'),sender:'agent',turn:0});
+  assert.deepEqual(result.openingMessage,{text:'הייי! מתוק או מלוח? אני תמיד מתלבטת חח',sender:'agent',turn:0});
   assert.deepEqual(result.agent,{id:'a',name:'נועה'});
   assert.deepEqual(calls.find(([sql])=>sql.includes('INSERT'))[1],['u','a','12-13',1]);
 });
