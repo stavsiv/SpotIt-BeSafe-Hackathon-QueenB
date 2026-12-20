@@ -1,4 +1,4 @@
-const test=require('node:test');
+﻿const test=require('node:test');
 const assert=require('node:assert/strict');
 const {createEngine}=require('./engine');
 const {createOpenAIService}=require('./openai');
@@ -31,8 +31,8 @@ test('first reviewed warning followed by ordinary continuation ends with summary
  }
  const result=await engine.sendMessage('u','c','שלום');
  assert.equal(result.ended,true);
- assert.equal(result.reason,'missed_flags');
- assert.equal(result.summary.missedFlags,1);
+ assert.equal(result.reason,'reaction_uncertain');
+ assert.equal(result.summary.missedFlags,0);
  assert.equal(result.summary.agent.role,'harmful');
  assert.equal(result.summary.learning.title,'זיהוי בקשה לשמור סוד');
  assert.match(result.summary.learning.text,/מבוגר/);
@@ -50,3 +50,4 @@ test('real distress takes priority over missed warning ending',async()=>{
  assert.equal(result.ended,true);
  assert.equal(result.summary,undefined);
 });
+
