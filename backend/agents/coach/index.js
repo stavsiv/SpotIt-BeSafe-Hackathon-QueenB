@@ -134,8 +134,9 @@ function createCoach({ pool, client = null, model = null }) {
       if (!inserted.rows.length) return { rollback: true, retry: { retry: true } };
 
       const names = (state.scenarios ?? []).map(a => a.name);
-      // The coach message is deterministic and grounded in stored conversation facts.
-      return publicView(result, templateMessage(result));
+      // Model wording is used only after safety checks; otherwise use grounded deterministic feedback.
+      const message = mode === 'ai' ? (safeModelText(modelText, names) ?? templateMessage(result)) : templateMessage(result);
+      return publicView(result, message);
     }).catch(error => {
       // התנגשות עם ריצה מקבילה (unique): מחזירים את התוצאה שכבר נשמרה.
       if (error?.code === '23505') return { retry: true };
