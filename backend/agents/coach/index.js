@@ -134,7 +134,8 @@ function createCoach({ pool, client = null, model = null }) {
       if (!inserted.rows.length) return { rollback: true, retry: { retry: true } };
 
       const names = (state.scenarios ?? []).map(a => a.name);
-      // The coach message is deterministic and grounded in stored conversation facts; model prose must not override it.\n      return publicView(result, templateMessage(result));
+      // The coach message is deterministic and grounded in stored conversation facts.
+      return publicView(result, templateMessage(result));
     }).catch(error => {
       // התנגשות עם ריצה מקבילה (unique): מחזירים את התוצאה שכבר נשמרה.
       if (error?.code === '23505') return { retry: true };
