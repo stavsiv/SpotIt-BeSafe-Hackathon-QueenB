@@ -19,13 +19,21 @@ const SYSTEM = [
 function opening(result) {
   if (!result) return '';
   const tactic = TACTICS[result.tactic];
-  if (result.code === 'B1') {
-    const when = result.reactionTurns == null ? '' : result.reactionTurns === 0 ? ' מיד' : ` אחרי ${result.reactionTurns} הודעות`;
-    return tactic ? `כל הכבוד! זיהית ${tactic}${when}.` : `כל הכבוד! זיהית סימן אזהרה${when}.`;
+  const harmful = result.agentRole === 'harmful';
+
+  if (harmful && result.reported) {
+    const detected = tactic ? `זיהית ודיווחת על ${tactic}` : 'זיהית שמשהו בשיחה אינו בטוח ודיווחת עליו';
+    return `כל הכבוד שפעלת ושדיווחת. ${detected}. כשמשהו מרגיש לא בטוח, מותר לעצור ולבקש עזרה ממבוגר/ת שסומכים עליו/ה.`;
   }
-  if (result.code === 'B3') return 'עצרת כשמשהו הרגיש לא נכון, וזה תמיד בסדר.';
-  if (result.code === 'B2') return 'הפעם הדמות הייתה בסדר. מותר לעצור, וגם מותר לתת צ\'אנס לשיחה נעימה.';
-  return 'שיחה נעימה, וסיימת אותה מתי שרצית.';
+  if (harmful && result.code === 'B1') {
+    const when = result.reactionTurns == null ? '' : result.reactionTurns === 0 ? ' מיד' : ` אחרי ${result.reactionTurns} הודעות`;
+    return tactic ? `כל הכבוד! זיהית ${tactic}${when} ולא מיהרת להיענות ללחץ. שמרת על הגבולות שלך.` : `כל הכבוד! זיהית סימן אזהרה${when} ושמרת על הגבולות שלך.`;
+  }
+  if (harmful && result.code === 'B3') return 'עשית נכון כשבחרת לעצור את השיחה. גם אם לא תמיד קל להסביר מה הרגיש לא נכון, את לא חייבת להמשיך בשיחה שלא נוחה לך.';
+  if (result.sharedPersonal) return 'בשיחה שיתפת פרט אישי. בפעם הבאה כדאי לעצור לפני שמשתפים פרטים מזהים, ולבדוק עם מבוגר/ת שסומכים עליו/ה.';
+  if (result.continuedAfterFlag) return tactic ? `בשיחה הופיע סימן אזהרה של ${tactic}. בפעם הבאה נסי לעצור כבר כשאת מזהה שמשהו מרגיש לא בטוח, ולשתף מבוגר/ת שסומכים עליו/ה.` : 'בשיחה הופיע סימן אזהרה. בפעם הבאה נסי לעצור כשמשהו מרגיש לא בטוח ולשתף מבוגר/ת שסומכים עליו/ה.';
+  if (result.code === 'B2') return 'הדמות בשיחה הייתה חיובית. טוב שבדקת איך את מרגישה, וזכרי שתמיד מותר לך לעצור או לדווח אם משהו משתנה.';
+  return 'ניהלת שיחה נעימה ושמרת על הבחירה שלך מתי לסיים. המשיכי להקשיב לתחושת הבטן שלך ולשמור על הגבולות שלך.';
 }
 
 // הודעה מתבנית: משמשת במצב חוקים, כשהטקסט של המודל לא עובר בדיקה, ובקריאה חוזרת.
@@ -49,7 +57,7 @@ function safeModelText(text, forbidden) {
 
 const codes = (state, mode) => ({
   mode,
-  result: state.result && { code: state.result.code, tactic: state.result.tactic, reactionTurns: state.result.reactionTurns },
+  result: state.result && { code: state.result.code, tactic: state.result.tactic, reactionTurns: state.result.reactionTurns, reported: state.result.reported, sharedPersonal: state.result.sharedPersonal, continuedAfterFlag: state.result.continuedAfterFlag, agentRole: state.result.agentRole },
   completedGoal: state.completedGoal ?? null,
   badges: state.badges,
   goal: state.goal ?? null,
@@ -126,7 +134,9 @@ function createCoach({ pool, client = null, model = null }) {
       if (!inserted.rows.length) return { rollback: true, retry: { retry: true } };
 
       const names = (state.scenarios ?? []).map(a => a.name);
-      return publicView(result, mode === 'ai' ? (safeModelText(modelText, names) ?? undefined) : undefined);
+      // Model wording is used only after safety checks; otherwise use grounded deterministic feedback.
+      const message = mode === 'ai' ? (safeModelText(modelText, names) ?? templateMessage(result)) : templateMessage(result);
+      return publicView(result, message);
     }).catch(error => {
       // התנגשות עם ריצה מקבילה (unique): מחזירים את התוצאה שכבר נשמרה.
       if (error?.code === '23505') return { retry: true };
