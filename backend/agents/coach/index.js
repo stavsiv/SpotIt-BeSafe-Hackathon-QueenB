@@ -57,7 +57,7 @@ function safeModelText(text, forbidden) {
 
 const codes = (state, mode) => ({
   mode,
-  result: state.result && { code: state.result.code, tactic: state.result.tactic, reactionTurns: state.result.reactionTurns },
+  result: state.result && { code: state.result.code, tactic: state.result.tactic, reactionTurns: state.result.reactionTurns, reported: state.result.reported, sharedPersonal: state.result.sharedPersonal, continuedAfterFlag: state.result.continuedAfterFlag, agentRole: state.result.agentRole },
   completedGoal: state.completedGoal ?? null,
   badges: state.badges,
   goal: state.goal ?? null,
