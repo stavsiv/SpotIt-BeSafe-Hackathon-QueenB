@@ -11,6 +11,10 @@ const { createTokens } = require('./auth/tokens');
 const { createAuthMiddleware, requireJsonForWrites } = require('./auth/middleware');
 const { createAuthRouter } = require('./auth/router');
 const { createOperatorRouter } = require('./operator/router');
+const { createAnalyticsRouter } = require('./analytics/router');
+const { createAnalyticsRepository } = require('./analytics/queries');
+const { createAnalyticsService } = require('./analytics/service');
+const { createAgentsRouter } = require('./agents/router');
 
 // auth = { authenticate, authRouter, operatorRouter }, נבנה ב-createAuth.
 function createApp({pool, openai, contentCatalog, auth, reviewedTactics=[]} = {}) {
@@ -24,7 +28,10 @@ function createApp({pool, openai, contentCatalog, auth, reviewedTactics=[]} = {}
   app.use('/api', requireJsonForWrites);
   if (auth) {
     app.use('/api/auth', auth.authRouter);
+    if (auth.analyticsRouter) app.use('/api/operator/analytics', auth.analyticsRouter);
     app.use('/api/operator', auth.operatorRouter);
+    // לפני נתב הצ'אט, שתופס את כל /api כשהצ'אט לא מוגדר.
+    if (auth.agentsRouter) app.use('/api/agents', auth.agentsRouter);
   } else {
     app.use(['/api/auth','/api/operator'],(req,res)=>res.status(503).json({error:'auth_not_configured'}));
   }
@@ -35,6 +42,12 @@ function createApp({pool, openai, contentCatalog, auth, reviewedTactics=[]} = {}
   return app;
 }
 
+function coachModel(env) {
+  if (!env.OPENAI_API_KEY || !env.OPENAI_MODEL) return {};
+  const OpenAI = require('openai');
+  return { client: new OpenAI({ apiKey: env.OPENAI_API_KEY, logLevel: 'off' }), model: env.OPENAI_MODEL };
+}
+
 function createAuth({pool, env = process.env, passwords = createPasswords()}) {
   const users = createUserRepository(pool);
   const tokens = createTokens(env.JWT_SECRET);
@@ -42,7 +55,10 @@ function createAuth({pool, env = process.env, passwords = createPasswords()}) {
   return {
     authenticate,
     authRouter: createAuthRouter({ users, tokens, passwords, authenticate, env }),
-    operatorRouter: createOperatorRouter({ pool, authenticate })
+    operatorRouter: createOperatorRouter({ pool, authenticate }),
+    analyticsRouter: createAnalyticsRouter({ service: createAnalyticsService(createAnalyticsRepository(pool)), authenticate }),
+    // המאמן עובד גם בלי מפתח OpenAI (מצב חוקים).
+    agentsRouter: createAgentsRouter({ pool, authenticate, ...coachModel(env) })
   };
 }
 

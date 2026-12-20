@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import AuthLayout from '../components/AuthLayout';
+import PasswordInput from '../components/PasswordInput';
 import { useAuth } from '../context/AuthContext';
 import { he, errorText } from '../i18n/he';
 
@@ -32,7 +33,7 @@ export default function LoginPage() {
         </div>
         <div className="field">
           <label htmlFor="password">{he.login.password}</label>
-          <input id="password" className="input" type="password" autoComplete="current-password" dir="ltr" value={password} onChange={e => setPassword(e.target.value)} />
+          <PasswordInput id="password" className="input" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} />
         </div>
         <button className="btn btn-primary" disabled={busy}>{he.login.submit}</button>
         <p className="switch">{he.login.noAccount} <Link to="/register">{he.login.toRegister}</Link></p>

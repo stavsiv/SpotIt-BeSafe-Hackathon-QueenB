@@ -1,9 +1,8 @@
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import Spinner from '../components/Spinner';
 
-function Loading() {
-  return <div style={{ display: 'grid', placeItems: 'center', height: '100%', color: 'var(--c-ink-soft)' }} role="status">טוען...</div>;
-}
+const Loading = () => <Spinner full />;
 
 export function RequireAuth({ children }) {
   const { user, ready } = useAuth();
