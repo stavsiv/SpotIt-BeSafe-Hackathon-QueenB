@@ -34,7 +34,7 @@
 .hello-row { display: flex; align-items: center; gap: 8px; }
 .nick-edit { width: 30px; height: 30px; border-radius: 50%; border: 0; background: var(--c-them); color: var(--c-them-ink); display: inline-flex; align-items: center; justify-content: center; flex: none; }
 .nick-edit:hover { background: var(--c-bubble-them); }
-.hello { font-size: var(--fs-xl); }
+.hello { font-size: var(--fs-xl); display: flex; flex-direction: column; line-height: 1.15; flex: 1; }
 .tagline { color: var(--c-ink-soft); font-size: var(--fs-sm); }
 .side-title { font-size: var(--fs-md); font-weight: 500; margin: var(--sp-1) var(--sp-1) var(--sp-2); }
 .topic-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); }
