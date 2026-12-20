@@ -192,7 +192,15 @@ dialog.modal.modal-wide { width: min(560px, calc(100vw - 32px)); max-height: cal
 
 /* ===== עזרה ===== */
 .help-lines { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
-.help-lines li { display: flex; align-items: center; gap: var(--sp-3); border: 1.5px solid var(--c-line); border-radius: 14px; padding: 8px 10px; }
+.help-lines li { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); border: 1.5px solid var(--c-line); border-radius: 14px; padding: 8px 10px; flex-wrap: wrap; }
+.help-line-text { display: grid; gap: 2px; min-width: 0; flex: 1 1 220px; }
+.help-line-text strong { font-weight: 600; font-size: var(--fs-sm); }
+.help-hours { font-size: var(--fs-xs); color: var(--c-ink-soft); }
+.help-actions { display: flex; gap: 6px; flex-wrap: wrap; flex: 0 1 auto; max-width: 100%; }
+.help-wa { display: inline-flex; align-items: center; justify-content: center; gap: 4px; border: 1.5px solid var(--c-line); color: var(--c-ink); border-radius: var(--r-pill); padding: 4px 10px; font-weight: 600; text-decoration: none; font-size: var(--fs-sm); }
+.help-wa:hover { background: var(--c-side); }
+.help-note { color: var(--c-red-ink); }
+.help-checked { margin: var(--sp-2) 0 0; font-size: var(--fs-xs); color: var(--c-ink-soft); }
 .help-call { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 76px; background: var(--c-red); color: var(--c-red-ink); border-radius: var(--r-pill); padding: 5px 10px; font-weight: 600; text-decoration: none; flex: none; }
 .help-call:hover { background: #F0A8A8; }
 .help-subtitle { font-size: var(--fs-md); margin: var(--sp-4) 0 var(--sp-2); }

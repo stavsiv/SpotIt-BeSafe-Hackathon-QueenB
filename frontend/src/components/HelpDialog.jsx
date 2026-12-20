@@ -1,8 +1,10 @@
-import { IconPhone, IconExternalLink } from '@tabler/icons-react';
+import { IconPhone, IconExternalLink, IconBrandWhatsapp, IconMessageCircle } from '@tabler/icons-react';
 import Modal from './Modal';
 import { he } from '../i18n/he';
 
 const h = he.help;
+// wa.me צריך מספר בינלאומי בלי אפס מוביל ובלי מקפים: 052-8451201 -> 972528451201
+const waLink = n => `https://wa.me/972${n.replace(/\D/g, '').replace(/^0/, '')}`;
 
 export default function HelpDialog({ open, onClose }) {
   return (
@@ -10,14 +12,34 @@ export default function HelpDialog({ open, onClose }) {
       <p style={{ marginBottom: 'var(--sp-3)' }}>{h.intro}</p>
       <ul className="help-lines">
         {h.lines.map(l => (
-          <li key={l.phone}>
-            <a href={`tel:${l.phone}`} className="help-call" aria-label={`חיוג ל-${l.phone}: ${l.name}`}>
-              <IconPhone size={16} aria-hidden="true" />{l.phone}
-            </a>
-            <span>{l.name}</span>
+          <li key={l.name}>
+            <div className="help-line-text">
+              <strong>{l.name}</strong>
+              <span className="help-hours">{l.hours}</span>
+              {l.whatsappHours && <span className="help-hours">{l.whatsappHours}</span>}
+              {l.whatsappNote && <span className="help-hours help-note">{l.whatsappNote}</span>}
+            </div>
+            <div className="help-actions">
+              {l.phone && (
+                <a href={`tel:${l.phone}`} className="help-call" aria-label={`${h.call(l.phone)}: ${l.name}`}>
+                  <IconPhone size={16} aria-hidden="true" />{l.phone}
+                </a>
+              )}
+              {l.whatsapp && (
+                <a href={waLink(l.whatsapp)} target="_blank" rel="noopener noreferrer" className="help-wa" aria-label={`${h.whatsappLabel(l.whatsapp)}: ${l.name}`}>
+                  <IconBrandWhatsapp size={16} aria-hidden="true" /><span dir="ltr">{l.whatsapp}</span>
+                </a>
+              )}
+              {l.web && (
+                <a href={l.web} target="_blank" rel="noopener noreferrer" className="help-wa" aria-label={`${h.webLabel}: ${l.name}`}>
+                  <IconMessageCircle size={16} aria-hidden="true" />{h.webLabel}
+                </a>
+              )}
+            </div>
           </li>
         ))}
       </ul>
+      <p className="help-checked">{h.checkedNote}</p>
 
       <h3 className="help-subtitle">{h.stepsTitle}</h3>
       <ol className="help-steps">

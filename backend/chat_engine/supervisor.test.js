@@ -26,3 +26,10 @@ test('post-check accepts only matching approved text within level', () => {
   assert.equal(postCheck({ ...input, reply: { ...candidate, text: 'different' } }).action, 'stop');
   assert.equal(postCheck({ ...input, approvedCandidates: [{ ...candidate, reviewed: false }] }).action, 'stop');
 });
+test('a red flag in the student message stops only for offensive language', () => {
+  assert.equal(preCheck({ ...base, flags: [{ kind: 'red', key: 'commercial_pressure' }] }).action, 'reply');
+  assert.equal(preCheck({ ...base, flags: [{ kind: 'red', key: 'user_inappropriate' }] }).reason, 'user_red_flag');
+});
+test('harm by others stops with help', () => {
+  assert.equal(preCheck({ ...base, message: 'סוחטים אותי' }).reason, 'distress');
+});

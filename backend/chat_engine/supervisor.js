@@ -10,7 +10,9 @@ function preCheck({ message, flags, ageBand, agentMaxLevel, storedMaxLevel, curr
   const local = inspectMessage(message);
   if (local.stop || flags.some(f => f.key === 'distress')) return stop('distress', HELP);
   if (flags.some(f => f.kind === 'safety')) return stop('safety_flag', HELP);
-  if (flags.some(f => f.kind === 'red')) return stop('user_red_flag', 'נעצור את השיחה ונבדוק יחד איך אפשר להתנהל בצורה בטוחה ומכבדת.');
+  // Red flags describe the harmful character's tactics. In a student's message they are usually
+  // innocent (e.g. "יש לך קוד הנחה לפיצה?"), so only offensive language from the student stops the chat.
+  if (flags.some(f => f.kind === 'red' && (f.key === 'user_inappropriate' || f.key == null))) return stop('user_red_flag', 'נעצור את השיחה ונבדוק יחד איך אפשר להתנהל בצורה בטוחה ומכבדת.');
   let ageLimit;
   try { ageLimit = maximumLevel(ageBand); } catch { return stop('invalid_context'); }
   if (![agentMaxLevel, storedMaxLevel, currentLevel].every(n => Number.isInteger(n) && n >= 0 && n <= 3)) return stop('invalid_context');

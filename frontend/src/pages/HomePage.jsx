@@ -94,7 +94,7 @@ export default function HomePage() {
         result: res.ended ? (res.summary ? { ...res.summary, full: true } : { title: he.chat.stopped, text: '' }) : cur.result
       }));
       if (res.text) sound.play();
-      if (res.ended && res.reason === 'distress') setHelp(true);
+      if (res.ended && ['distress', 'safety_flag'].includes(res.reason)) setHelp(true);
     } catch (e) { fail(e); } finally { setTyping(false); setBusy(false); }
   }
 
