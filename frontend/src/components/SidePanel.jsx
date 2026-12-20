@@ -16,7 +16,7 @@ export default function SidePanel({ rooms, room, agents, loadingAgents, activeAg
       <section className="card side-hello">
         <div className="hello-row">
           <button className="me-avatar" onClick={onProfile} aria-label={he.profile.edit}><Avatar name={user.nickname} avatar={user.avatar} size={44} /></button>
-          <h1 className="hello">{he.hello(user.nickname)}</h1>
+          <h1 className="hello"><span>שלום,</span><span>{user.nickname}</span></h1>
           <button className="nick-edit" onClick={onProfile} aria-label={he.profile.edit} title={he.profile.edit}><IconPencil size={16} /></button>
         </div>
         <p className="tagline">{he.tagline}</p>
