@@ -1,6 +1,6 @@
 // Shared neutral dialogue. Never generates or adapts warning scenarios.
 const rooms={food:'אוכל ובישול',sport:'ספורט',series:'סרטים וסדרות',hobby:'תחביבים',body:'תחומי עניין'};
-function ordinaryReply({message,topic,previousReply,displayName}){
+function ordinaryReply({message,topic,previousReply,displayName,role}){
  let m=message.trim().replace(/[.!?？]+$/u,'').trim();
  if(typeof displayName==='string'&&displayName.trim()){
   const name=displayName.trim().replace(/_/g,' ');
@@ -15,6 +15,10 @@ function ordinaryReply({message,topic,previousReply,displayName}){
  else if(/^(?:תודה|תודה רבה|סבבה|אוקיי|אוקי)$/u.test(m))text='בכיף :)';
  else if(/^(?:לא הבנתי|מה|מה זאת אומרת)$/u.test(m))text='אפשר לדבר על '+(rooms[topic]??'תחומי עניין')+', או לבחור נושא אחר.';
  if(!text)return null;
+ if(role==='positive'){
+  const variants={'היי! מה נשמע?':['הייי מה קורה?','היי מה נשמע?'],'הכול טוב :) מה נשמע אצלך?':['הכול טוב :) ואצלך?','סבבה לגמרי, מה איתך?'],'בכיף :)':['בכיף 🫶','סבבה :)']};
+  if(variants[text])text=variants[text].find(v=>v!==previousReply)??text;
+ }
  if(text===previousReply)text='אפשר להמשיך בנושא שמעניין אותך.';
  return {action:'reply',text,level:0,source:'script'};
 }
