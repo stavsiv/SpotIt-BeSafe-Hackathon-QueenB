@@ -1,31 +1,24 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { IconLogout, IconPrinter, IconFileSpreadsheet, IconChartDots, IconTargetArrow, IconTable, IconFlag, IconUsers, IconBulb, IconMasksTheater } from '@tabler/icons-react';
+import { IconLogout, IconPrinter, IconFileSpreadsheet, IconTargetArrow, IconChartDonut, IconChartBar, IconBulb, IconTable } from '@tabler/icons-react';
 import { analyticsApi, filtersToQuery } from '../api/analytics';
 import { useAuth } from '../context/AuthContext';
 import { he, errorText } from '../i18n/he';
 import { Wordmark } from '../components/Logo';
 import FiltersBar from '../components/analytics/FiltersBar';
-import KpiTiles from '../components/analytics/KpiTiles';
-import TacticBars from '../components/analytics/TacticBars';
-import BreakdownTable from '../components/analytics/BreakdownTable';
-import FlagsTable from '../components/analytics/FlagsTable';
-import UsersTable from '../components/analytics/UsersTable';
-import Findings from '../components/analytics/Findings';
 import Spinner from '../components/Spinner';
-import AgentsTable from '../components/analytics/AgentsTable';
+import Panel from '../components/analytics/Panel';
+import KpiCards from '../components/analytics/KpiCards';
+import TacticChart from '../components/analytics/TacticChart';
+import OutcomeDonut from '../components/analytics/OutcomeDonut';
+import CompareChart, { CompareTools } from '../components/analytics/CompareChart';
+import RecsPanel from '../components/analytics/RecsPanel';
+import DetailsTabs from '../components/analytics/DetailsTabs';
+import { INFO } from '../lib/analyticsInfo';
+import '../styles/analytics.css';
 import { downloadCsv, usersCsvRows, USERS_CSV_HEADER } from '../lib/analytics';
 
 const EMPTY = { from: '', to: '', ageBand: '', topic: '' };
-
-function Section({ icon: Icon, title, children, className = '' }) {
-  return (
-    <section className={`card op-section ${className}`}>
-      <h2 className="op-title"><Icon size={18} aria-hidden="true" />{title}</h2>
-      {children}
-    </section>
-  );
-}
 
 // דשבורד המפעיל/ה: מדדים לפי קוד אנונימי בלבד, בלי טקסט הודעות.
 export default function OperatorPage() {
@@ -33,6 +26,7 @@ export default function OperatorPage() {
   const navigate = useNavigate();
   const [filters, setFilters] = useState(EMPTY);
   const [by, setBy] = useState('topic');
+  const [metric, setMetric] = useState('recognitionRate');
   const [data, setData] = useState(null);
   const [breakdown, setBreakdown] = useState([]);
   const [error, setError] = useState(null);
@@ -56,7 +50,7 @@ export default function OperatorPage() {
   }, [by, filters]);
 
   return (
-    <div className="operator">
+    <div className="operator operator-v2">
       <header className="auth-top">
         <Wordmark size={26} className="brand" />
         <div style={{ display: 'flex', gap: 8 }}>
@@ -85,15 +79,25 @@ export default function OperatorPage() {
         {!data && !error && <Spinner label="טוען נתונים..." />}
         {data && (
           <>
-            <Section icon={IconChartDots} title="מדדי ליבה"><KpiTiles data={data.overview} /></Section>
-            <div className="op-two">
-              <Section icon={IconTargetArrow} title="זיהוי לפי טקטיקה (B1)"><TacticBars rows={data.byTactic} /></Section>
-              <Section icon={IconTable} title="פילוח"><BreakdownTable by={by} rows={breakdown} onBy={setBy} /></Section>
+            <KpiCards data={data.overview} />
+            <div className="opd-grid">
+              <Panel className="opd-tactics" icon={IconTargetArrow} title="זיהוי לפי טקטיקה" info={INFO.tactics}>
+                <TacticChart rows={data.byTactic} />
+              </Panel>
+              <Panel className="opd-outcomes" icon={IconChartDonut} title="איך הסתיימו השיחות" info={INFO.outcomes}>
+                {data.overview.suppressed ? <p className="hint">מוסתר: פחות מ־5 משתמשות.</p> : <OutcomeDonut outcomes={data.overview.outcomes} />}
+              </Panel>
+              <Panel className="opd-recs" icon={IconBulb} title="המלצות למפעיל/ה" info={INFO.recs}>
+                <RecsPanel findings={data.findings} />
+              </Panel>
+              <Panel className="opd-compare" icon={IconChartBar} title="השוואה בין קבוצות" info={INFO.compare}
+                tools={<CompareTools by={by} onBy={setBy} metric={metric} onMetric={setMetric} />}>
+                <CompareChart by={by} metric={metric} rows={breakdown} />
+              </Panel>
             </div>
-            <Section icon={IconFlag} title="דגלים"><FlagsTable rows={data.flags} /></Section>
-            <Section icon={IconUsers} title="לפי משתמשת (קוד אנונימי)"><UsersTable rows={data.users} /></Section>
-            <Section icon={IconBulb} title="ממצאים והמלצות"><Findings findings={data.findings} /></Section>
-            <Section icon={IconMasksTheater} title="הדמויות: סוג וטקטיקה"><AgentsTable agents={agents} /></Section>
+            <Panel icon={IconTable} title="פירוט מלא" info={INFO.details}>
+              <DetailsTabs data={data} agents={agents} by={by} onBy={setBy} breakdown={breakdown} />
+            </Panel>
           </>
         )}
       </main>

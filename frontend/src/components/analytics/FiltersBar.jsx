@@ -1,8 +1,11 @@
+import { IconFilterOff } from '@tabler/icons-react';
 import { TOPICS, ORDER } from '../../lib/topics';
 
 // סינון: טווח תאריכים, גיל ונושא.
 export default function FiltersBar({ value, onChange }) {
   const set = (k, v) => onChange({ ...value, [k]: v });
+  const active = Object.values(value).filter(Boolean).length;
+  const clear = () => onChange(Object.fromEntries(Object.keys(value).map(k => [k, ''])));
   return (
     <div className="filters" role="group" aria-label="סינון">
       <label>מתאריך<input type="date" className="input" value={value.from} onChange={e => set('from', e.target.value)} /></label>
@@ -18,6 +21,10 @@ export default function FiltersBar({ value, onChange }) {
           {ORDER.map(id => <option key={id} value={id}>{TOPICS[id].name}</option>)}
         </select>
       </label>
+      <button type="button" className="btn btn-ghost btn-sm filters-clear" onClick={clear} disabled={!active}
+        aria-label={active ? `ניקוי הסינון (${active} פעילים)` : 'אין סינון פעיל'}>
+        <IconFilterOff size={16} aria-hidden="true" />ניקוי סינון{active ? ` (${active})` : ''}
+      </button>
     </div>
   );
 }
