@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { OUTCOMES } from '../../lib/analytics';
 
-// צבע מלא (לא פסטל) לכל קוד, כדי שהטבעת תהיה קריאה.
+// One color per outcome code (CSS vars in analytics.css).
 const COLOR = { B1: 'var(--chart-b1)', C: 'var(--chart-c)', A: 'var(--chart-a)', B2: 'var(--chart-b2)', B3: 'var(--chart-b3)', E: 'var(--chart-e)', '-': 'var(--chart-none)' };
 const ORDER = ['B1', 'C', 'B3', 'B2', 'A', 'E', '-'];
 const R = 52, C = 2 * Math.PI * R;
 
-// טבעת של קודי הסיום. מעבר עכבר על פלח או על שורה במקרא מציג אותו במרכז.
+// Outcome-code donut. Hovering a slice or a legend row shows it in the center.
 export default function OutcomeDonut({ outcomes }) {
   const [active, setActive] = useState(null);
   const rows = [...outcomes].sort((a, b) => ORDER.indexOf(a.code) - ORDER.indexOf(b.code));

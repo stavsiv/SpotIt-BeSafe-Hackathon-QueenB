@@ -1,7 +1,7 @@
 -- 007_agents.sql
--- סוכן המאמן (Coach): מטרות, תגים, המלצות לתרגול ויומן ריצות.
--- אין כאן טקסט של שיחות. נשמרים רק קודים מרשימות סגורות.
--- להריץ אחרי 001-006. מתאימים מראש מול הצוות לפני הרצה על Neon.
+-- Coach agent: goals, badges, practice recommendations and a run log.
+-- No chat text here. Only codes from closed lists are stored.
+-- Run after 001-006. Coordinate with the team before running on Neon.
 
 BEGIN;
 
@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS public.user_goals (
  created_at timestamptz NOT NULL DEFAULT now(),
  completed_at timestamptz
 );
--- לכל תלמידה יש לכל היותר מטרה פעילה אחת.
+-- Each student has at most one active goal.
 CREATE UNIQUE INDEX IF NOT EXISTS user_goals_one_active ON public.user_goals (user_id) WHERE status = 'active';
 
 CREATE TABLE IF NOT EXISTS public.user_badges (
@@ -24,7 +24,7 @@ CREATE TABLE IF NOT EXISTS public.user_badges (
  PRIMARY KEY (user_id, badge)
 );
 
--- ההמלצה לתרגול הבא. positive ו-reason_code לשימוש פנימי בלבד, לא נשלחים לתלמידה.
+-- The next practice recommendation. positive and reason_code are internal only, never sent to the student.
 CREATE TABLE IF NOT EXISTS public.recommendations (
  id bigserial PRIMARY KEY,
  user_id uuid NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
@@ -38,7 +38,7 @@ CREATE TABLE IF NOT EXISTS public.recommendations (
 );
 CREATE INDEX IF NOT EXISTS recommendations_user ON public.recommendations (user_id, created_at);
 
--- ריצה אחת לכל שיחה. result_json מכיל קודים בלבד, בלי הודעת המאמן.
+-- One run per conversation. result_json holds codes only, not the coach message.
 CREATE TABLE IF NOT EXISTS public.agent_runs (
  id bigserial PRIMARY KEY,
  agent varchar(20) NOT NULL,

@@ -2,8 +2,8 @@ import { Wordmark } from './Logo';
 
 const LENS = '#A9BFE6';
 
-// ספינר הטעינה של SpotIt: זכוכית המגדלת מהלוגו "מחפשת" במעגל, וסביבה טבעת מסתובבת.
-// full: מסך טעינה מלא בין מסכים, עם הלוגו המלא. בלי full: ספינר קטן בתוך חלונית.
+// SpotIt loader: the logo magnifier "searches" in a circle inside a spinning ring.
+// full: full-screen loader between screens, with the full logo. Without full: a small in-panel spinner.
 export default function Spinner({ label = 'טוען...', size = 56, full = false }) {
   return (
     <div className={`spinner ${full ? 'spinner-full' : ''}`} role="status" aria-live="polite">

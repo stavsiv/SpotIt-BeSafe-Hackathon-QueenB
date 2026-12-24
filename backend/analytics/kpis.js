@@ -1,4 +1,4 @@
-// המרת מונים גולמיים למדדי KPI, והחלת כלל ה-5.
+// Turns raw counters into KPIs and applies the rule of 5.
 const MIN_GROUP = 5;
 
 const round = (v, d = 1) => (v == null || Number.isNaN(v) ? null : Math.round(v * 10 ** d) / 10 ** d);
@@ -24,7 +24,7 @@ function toKpis(r) {
   };
 }
 
-// קבוצה מצטברת עם פחות מ-5 משתמשות: מחזירים רק את המפתח, בלי מספרים.
+// Aggregate group with fewer than 5 users: return only the key, no numbers.
 function suppressGroup(row, extra = {}) {
   if ((row.users ?? 0) < MIN_GROUP) return { ...extra, suppressed: true };
   return { ...extra, suppressed: false, ...toKpis(row) };
@@ -35,7 +35,7 @@ function outcomeDistribution(outcomes) {
   return outcomes.map(o => ({ code: o.code, chats: o.chats, rate: rate(o.chats, total) }));
 }
 
-// למידה: ממוצע תגובה בחצי הראשון פחות בחצי השני. ערך חיובי = שיפור (תגובה מהירה יותר).
+// Learning: avg reaction in the first half minus the second half. Positive = improvement (faster reaction).
 const MIN_REACTIONS_FOR_LEARNING = 4;
 function learningDelta(turns) {
   if (!Array.isArray(turns) || turns.length < MIN_REACTIONS_FOR_LEARNING) return null;

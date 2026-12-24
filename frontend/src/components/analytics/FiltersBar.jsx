@@ -1,7 +1,7 @@
 import { IconFilterOff } from '@tabler/icons-react';
 import { TOPICS, ORDER } from '../../lib/topics';
 
-// סינון: טווח תאריכים, גיל ונושא.
+// Filters: date range, age and topic.
 export default function FiltersBar({ value, onChange }) {
   const set = (k, v) => onChange({ ...value, [k]: v });
   const active = Object.values(value).filter(Boolean).length;

@@ -1,4 +1,4 @@
-// בדיקות מקצה לקצה של /api/auth ו-/api/operator מול שרת אמיתי, עם מאגר משתמשים בזיכרון.
+// End-to-end tests for /api/auth and /api/operator against a real server, with an in-memory user store.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('crypto');

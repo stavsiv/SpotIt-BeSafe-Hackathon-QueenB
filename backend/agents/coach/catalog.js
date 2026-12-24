@@ -1,4 +1,4 @@
-// רשימות סגורות של המאמן: מטרות, תגים, טקטיקות והספים. כל שינוי כאן הוא שינוי מדיניות.
+// Coach closed lists: goals, badges, tactics and thresholds. Any change here is a policy change.
 
 const TACTICS = Object.freeze({
   commercial_pressure: 'לחץ מסחרי',
@@ -10,7 +10,7 @@ const TACTICS = Object.freeze({
   photo_request: 'בקשת תמונה'
 });
 
-// target: כמה שיחות צריך מאז שהמטרה נוצרה. השדות ב-progress מחושבים ב-tools.js.
+// target: chats needed since the goal was created. progress fields are computed in tools.js.
 const GOALS = Object.freeze({
   spot_red_flag: { target: 3, label: 'לזהות סימן אזהרה ב־3 שיחות' },
   boundary_early: { target: 2, label: 'להציב גבול תוך 2 הודעות מהרגע שמשהו מרגיש לא בסדר, ב־2 שיחות' },
@@ -32,7 +32,7 @@ const LIMITS = Object.freeze({
   privacyKeeperChats: 5,
   earlyBoundaryTurns: 2,
   slowReactionTurns: 2,
-  // מתוך כל 3 המלצות לפחות אחת לדמות חיובית, כדי שהמלצה לא תסגיר דמות פוגענית.
+  // At least 1 in every 3 recommendations is a positive character, so a recommendation never gives away a harmful one.
   balanceWindow: 3
 });
 

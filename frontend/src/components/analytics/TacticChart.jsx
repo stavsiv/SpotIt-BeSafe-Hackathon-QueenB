@@ -3,7 +3,7 @@ import { LIMITS, toneOf } from '../../lib/analyticsInfo';
 
 const TICKS = [100, 75, 50, 25, 0];
 
-// עמודות: אחוז זיהוי (B1) לכל טקטיקה, מהנמוך לגבוה, עם קו סף. במעבר עכבר: פרטים מלאים.
+// Columns: recognition (B1) per tactic, lowest first, with a threshold line. Hover for details.
 export default function TacticChart({ rows }) {
   if (!rows.length) return <p className="hint">אין עדיין שיחות עם דמויות פוגעניות בטווח שנבחר.</p>;
   const visible = rows.filter(r => !r.suppressed).sort((a, b) => (a.recognitionRate ?? 0) - (b.recognitionRate ?? 0));

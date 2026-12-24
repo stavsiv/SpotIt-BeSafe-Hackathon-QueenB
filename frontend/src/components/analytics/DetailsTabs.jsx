@@ -4,7 +4,7 @@ import FlagsTable from './FlagsTable';
 import BreakdownTable from './BreakdownTable';
 import AgentsTable from './AgentsTable';
 
-// הטבלאות המלאות, בלשוניות, כדי שהעמוד הראשי יישאר נקי.
+// Full tables in tabs, to keep the main page clean.
 export default function DetailsTabs({ data, agents, by, onBy, breakdown }) {
   const tabs = [
     { id: 'users', label: `משתמשות (${data.users.length})`, body: () => <UsersTable rows={data.users} /> },

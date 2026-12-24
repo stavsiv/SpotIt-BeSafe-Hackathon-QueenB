@@ -1,8 +1,8 @@
-// הסברים (אייקון i) וספי צבע לדשבורד המפעיל/ה.
-// הספים תואמים ל-backend/analytics/recommendations.js, כדי שהצבעים יתאימו להמלצות.
+// Info texts (i icon) and color thresholds for the operator dashboard.
+// Thresholds match backend/analytics/recommendations.js, so colors agree with the recommendations.
 export const LIMITS = { lowRecognition: 40, okRecognition: 60, highContinued: 25, highSelfShare: 10, highOverBlocking: 20 };
 
-// טון לפי ערך: good / warn / bad. higherIsBetter קובע את הכיוון.
+// Tone by value: good / warn / bad.
 export function toneOf(metric, v) {
   if (v == null) return 'none';
   switch (metric) {
@@ -15,7 +15,7 @@ export function toneOf(metric, v) {
 }
 export const TONE_LABEL = { good: 'תקין', warn: 'לשים לב', bad: 'דורש טיפול', none: '' };
 
-// מדדים שאפשר להשוות בין קבוצות.
+// Metrics that can be compared across groups.
 export const METRICS = {
   recognitionRate: { label: 'זיהוי (B1)', unit: '%', max: 100, info: 'מתוך השיחות עם דמות פוגענית: באיזה אחוז המשתמשת עצרה או דיווחה אחרי דגל אדום.' },
   continuedAfterFlagRate: { label: 'המשך אחרי דגל (D)', unit: '%', max: 100, info: 'מתוך השיחות עם דמות פוגענית: באיזה אחוז המשתמשת המשיכה לשוחח אחרי דגל אדום.' },

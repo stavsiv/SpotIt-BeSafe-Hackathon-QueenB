@@ -1,4 +1,4 @@
-// /api/operator: נתונים למפעיל בלבד. רק לפי public_ref, בלי שמות או אימיילים.
+// /api/operator: operator-only data. By public_ref only, no names or emails.
 const express = require('express');
 const { requireRole } = require('../auth/middleware');
 
@@ -13,7 +13,7 @@ function createOperatorRouter({ pool, authenticate }) {
       FROM v_user_progress ORDER BY public_ref`)
       .then(({ rows }) => res.json({ users: rows }), next);
   });
-  // כל הדמויות עם הסוג והטקטיקה: רק למפעיל/ה. לתלמידות זה נחשף רק בסיכום השיחה.
+  // All characters with role and tactic: operator only. Students see this only in the chat summary.
   router.get('/agents', (req, res, next) => {
     pool.query(`SELECT id, display_name AS name, topic, role, tactic, max_level AS "maxLevel", is_active AS "isActive"
       FROM agents WHERE role IN ('positive', 'harmful') ORDER BY topic, role DESC, display_name`)

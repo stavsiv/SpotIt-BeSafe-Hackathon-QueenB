@@ -8,7 +8,7 @@ import { Wordmark } from './Logo';
 import { agentAvatar } from '../lib/avatars';
 import { useAuth } from '../context/AuthContext';
 
-// חלון הצ'אט. טקסט ההודעות נמצא רק ב-state של React ולא נשמר בשום מקום.
+// Chat window. Message text lives only in React state and is never stored.
 export default function ChatPane({ chat, typing, demo, busy, sound, onSend, onFinish, onNewChat, onRooms, onOpenMenu, onHelp, onPractice, onCoach }) {
   const { user } = useAuth();
   const [draft, setDraft] = useState('');
@@ -17,7 +17,7 @@ export default function ChatPane({ chat, typing, demo, busy, sound, onSend, onFi
   const live = chat && !chat.ended;
 
   useEffect(() => {
-    // כשמגיע סיכום, גוללים לתחילתו; אחרת לסוף השיחה.
+    // When a summary arrives, scroll to its top; otherwise to the end of the chat.
     const summary = chat?.result?.full && document.querySelector('.summary');
     if (summary) summary.scrollIntoView({ block: 'start', behavior: 'smooth' });
     else endRef.current?.scrollIntoView({ block: 'end', behavior: 'smooth' });

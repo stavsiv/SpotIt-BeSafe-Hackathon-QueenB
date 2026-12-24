@@ -1,6 +1,6 @@
 import { api } from './client';
 
-// הצ'אט האמיתי, לפי backend/chat_engine/API.md.
+// The real chat API, see backend/chat_engine/API.md.
 const liveChat = {
   listRooms: () => api('/rooms'),
   listRoomAgents: roomId => api(`/rooms/${encodeURIComponent(roomId)}/agents`),

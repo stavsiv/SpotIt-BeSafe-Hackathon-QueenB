@@ -19,9 +19,9 @@ const msg = (from, text, turn, type) => ({ id: ++seq, from, text, turn, type });
 export default function HomePage() {
   const { user, handleAuthError, welcome, consumeWelcome } = useAuth();
   const isOperator = user?.role === 'operator';
-  const [agentInfo, setAgentInfo] = useState({}); // מפעיל/ה: סוג וטקטיקה לכל דמות
-  const [preview, setPreview] = useState(null);   // מפעיל/ה: הדמות שנבחרה לצפייה
-  const [coach, setCoach] = useState(null);       // תלמידה: המטרה הפעילה והתגים מהמאמן
+  const [agentInfo, setAgentInfo] = useState({}); // operator: role and tactic per character
+  const [preview, setPreview] = useState(null);   // operator: the character selected for preview
+  const [coach, setCoach] = useState(null);       // student: active goal and badges from the coach
   const sound = useSound();
   const [api, setApi] = useState(null);          // { chat, demo }
   const [rooms, setRooms] = useState([]);
@@ -32,7 +32,7 @@ export default function HomePage() {
   const [typing, setTyping] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
-  const [drawer, setDrawer] = useState(true);     // בטלפון: המגירה פתוחה עד שבוחרים שיחה
+  const [drawer, setDrawer] = useState(true);     // phone: drawer stays open until a chat is chosen
   const [help, setHelp] = useState(false);
   const [nick, setNick] = useState(welcome ? 'welcome' : null);
   const chatRef = useRef(chat);
@@ -47,7 +47,7 @@ export default function HomePage() {
     else loadCoach();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // המטרה והתגים לפאנל הצד. אם השרת עוד לא עודכן, פשוט לא מוצג כלום.
+  // Goal and badges for the side panel. If the server isn't updated yet, nothing is shown.
   function loadCoach() { agentsApi.me().then(setCoach).catch(() => setCoach(null)); }
 
   async function openRoom(id) {
@@ -55,14 +55,14 @@ export default function HomePage() {
     try { setAgents(await api.chat.listRoomAgents(id)); } catch (e) { fail(e); } finally { setLoadingAgents(false); }
   }
 
-  // שיחה פתוחה שלא הסתיימה נסגרת לפני שמתחילים חדשה. הטקסט שלה נמחק.
+  // An open, unfinished chat is closed before starting a new one. Its text is discarded.
   async function closeOpenChat() {
     const c = chatRef.current;
-    if (c && !c.ended) { try { await api.chat.end(c.id); } catch { /* כבר נסגרה */ } }
+    if (c && !c.ended) { try { await api.chat.end(c.id); } catch { /* already closed */ } }
   }
 
   async function startChat(agent, roomId = room) {
-    // מפעיל/ה לא מנהל/ת שיחות: מציגים את פרטי הדמות במקום.
+    // Operators don't run chats: show the character details instead.
     if (isOperator) { setPreview(agent); setDrawer(false); return; }
     if (busy) return;
     setBusy(true); setError(null);
@@ -110,7 +110,7 @@ export default function HomePage() {
 
   const newChat = () => { setChat(null); setDrawer(true); };
 
-  // "תרגל/י עכשיו" מהמאמן: פותחים את החדר המומלץ ומתחילים שיחה עם הדמות.
+  // "Practice now" from the coach: open the recommended room and start a chat with the character.
   async function practice(next) {
     await openRoom(next.room);
     await startChat(next.agent, next.room);

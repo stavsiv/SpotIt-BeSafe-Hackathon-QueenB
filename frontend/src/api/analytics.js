@@ -1,6 +1,6 @@
 import { api } from './client';
 
-// /api/operator/analytics: מפעיל/ה בלבד. הסינון נשלח כ-query string.
+// /api/operator/analytics: operator only. Filters are sent as a query string.
 const qs = f => {
   const p = new URLSearchParams();
   for (const [k, v] of Object.entries(f || {})) if (v) p.set(k, v);

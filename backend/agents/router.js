@@ -1,4 +1,4 @@
-// /api/agents: סוכנים שמבצעים פעולות. כרגע רק המאמן, ורק לתלמידות.
+// /api/agents: agents that take actions. Currently only the coach, for students only.
 const express = require('express');
 const { rateLimit } = require('express-rate-limit');
 const { requireRole } = require('../auth/middleware');
@@ -23,7 +23,7 @@ function createAgentsRouter({ pool, authenticate, client = null, model = null })
       .then(out => out ? res.json(out) : res.status(404).json({ error: 'not_found_or_open' }), next);
   });
 
-  // המטרה הפעילה והתגים, לפאנל הצד.
+  // Active goal and badges, for the side panel.
   router.get('/me', (req, res, next) => {
     Promise.all([
       activeGoal(pool, req.user.id),
@@ -37,7 +37,7 @@ function createAgentsRouter({ pool, authenticate, client = null, model = null })
   router.use((err, req, res, next) => {
     if (res.headersSent) return next(err);
     const status = err.type === 'entity.parse.failed' ? 400 : err.type === 'entity.too.large' ? 413 : 500;
-    // רק קוד השגיאה וההודעה הטכנית, בלי פרטי משתמשת ובלי פרטי ספק.
+    // Only the error code and technical message, no user or provider details.
     if (status === 500) console.error('[agents] failed:', err.code ?? '', String(err.message ?? '').slice(0, 160));
     return res.status(status).json({ error: status === 500 ? 'internal_error' : 'invalid_input' });
   });

@@ -1,7 +1,7 @@
 import { BREAKDOWN_LABELS, groupLabel, tacticName } from '../../lib/analytics';
 import { METRICS, toneOf } from '../../lib/analyticsInfo';
 
-// עמודות אופקיות: מדד אחד, לפי הפילוח שנבחר. במעבר עכבר על שורה: כל המדדים של הקבוצה.
+// Horizontal bars: one metric by the chosen breakdown. Hover a row for all of the group's metrics.
 export function CompareTools({ by, onBy, metric, onMetric }) {
   return (
     <>

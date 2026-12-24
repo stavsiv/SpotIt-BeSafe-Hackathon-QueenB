@@ -13,7 +13,7 @@ import UsersTable from '../components/analytics/UsersTable';
 import Findings from '../components/analytics/Findings';
 import { topicName } from '../lib/analytics';
 
-// דוח למפעיל/ה להדפסה או לשמירה כ-PDF (הדפסה בדפדפן). נבנה מ-/analytics/report.
+// Printable operator report (or save as PDF via browser print). Built from /analytics/report.
 export default function OperatorReportPage() {
   const { search } = useLocation();
   const { handleAuthError } = useAuth();

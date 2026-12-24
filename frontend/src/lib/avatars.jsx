@@ -1,6 +1,6 @@
 import { IconHeadphones, IconDeviceGamepad2, IconSkateboard, IconCamera, IconBrush, IconMusic, IconBallBasketball, IconPlanet } from '@tabler/icons-react';
 
-// אוואטרים: 10 דמויות מאוירות + 8 תחומי עניין. אותם מפתחות כמו בשרת (backend/auth/validation.js).
+// Avatars: 10 illustrated characters + 8 interests. Same keys as the server (backend/auth/validation.js).
 const INK = '#2E2A35';
 const Eyes = () => <><circle cx="35" cy="39" r="1.8" fill={INK} /><circle cx="45" cy="39" r="1.8" fill={INK} /></>;
 const Body = ({ c }) => <path d="M12 80 Q12 58 40 58 Q68 58 68 80Z" fill={c} />;
@@ -38,7 +38,7 @@ export const INTERESTS = [
 
 export const labelOf = key => [...CHARACTERS, ...INTERESTS].find(a => a.key === key)?.label;
 
-// מצייר אוואטר לפי מפתח. מחזיר null אם המפתח לא מוכר (ואז מוצגת אות).
+// Draws an avatar by key. Returns null for an unknown key (then a letter is shown).
 export function AvatarArt({ avatar, size }) {
   if (draw[avatar]) {
     return <svg viewBox="0 0 80 80" width={size} height={size} aria-hidden="true" style={{ display: 'block', borderRadius: '50%' }}>{draw[avatar]()}</svg>;
@@ -55,9 +55,9 @@ export function AvatarArt({ avatar, size }) {
   return null;
 }
 
-// דמות קבועה לכל סוכן מדומה, לפי המזהה שלו בלבד. לא תלויה בסוג הסוכן (חיובי/פוגעני),
-// כדי שהתמונה לא תסגיר מראש מי מסוכן.
-// avoid: הדמות של המשתמש/ת, כדי שהסוכן לא ייראה בדיוק כמוה/ו.
+// A fixed character per simulated agent, by its id only. Independent of the agent's role (positive/harmful),
+// so the picture doesn't reveal who is dangerous.
+// avoid: the user's own avatar, so the agent doesn't look exactly like them.
 export function agentAvatar(agentId, avoid) {
   let h = 0;
   for (const ch of String(agentId)) h = (h * 31 + ch.codePointAt(0)) >>> 0;

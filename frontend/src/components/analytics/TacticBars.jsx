@@ -1,6 +1,6 @@
 import { tacticName } from '../../lib/analytics';
 
-// זיהוי (B1) לפי טקטיקה, מהנמוך לגבוה, עם זמן התגובה.
+// Recognition (B1) by tactic, lowest first, with reaction time (print report).
 export default function TacticBars({ rows }) {
   const visible = rows.filter(r => !r.suppressed).sort((a, b) => (a.recognitionRate ?? 0) - (b.recognitionRate ?? 0));
   const hidden = rows.filter(r => r.suppressed);

@@ -1,4 +1,4 @@
-/* ===== מסכי התחברות והרשמה ===== */
+/* ===== Login and register ===== */
 .auth { min-height: 100%; display: flex; flex-direction: column; background: var(--c-bg); }
 .auth-top { display: flex; align-items: center; justify-content: space-between; padding: var(--sp-4) var(--sp-5); }
 .auth-body { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 460px); gap: var(--sp-6); padding: var(--sp-4) var(--sp-5) var(--sp-6); max-width: 1120px; width: 100%; margin: 0 auto; align-items: start; }
@@ -16,7 +16,7 @@
 .consent input { width: 20px; height: 20px; margin-top: 1px; accent-color: var(--c-ink); flex: none; }
 .switch { text-align: center; font-size: var(--fs-sm); color: var(--c-ink-soft); }
 
-/* ===== מסך הבית: שלושה חלונות ===== */
+/* ===== Home: three panes ===== */
 .home { height: 100%; display: grid; grid-template-columns: var(--rail-w) var(--side-w) minmax(0, 1fr); gap: var(--sp-3); padding: var(--sp-3); background: var(--c-bg); }
 .nav-area { display: contents; }
 .scrim { display: none; }
@@ -53,7 +53,7 @@
 .person-name { font-weight: 500; }
 .random-btn { margin-top: var(--sp-3); }
 
-/* ===== צ'אט ===== */
+/* ===== Chat ===== */
 .chat-area { min-width: 0; min-height: 0; display: flex; flex-direction: column; position: relative; }
 .toast { position: absolute; top: 76px; inset-inline: var(--sp-4); z-index: 2; }
 .chat { flex: 1; display: flex; flex-direction: column; min-height: 0; padding: var(--sp-3) var(--sp-4); border: 0; box-shadow: var(--shadow); }
@@ -100,7 +100,7 @@
 .send-btn svg { transform: scaleX(-1); }
 .actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
-/* ===== מפעיל ===== */
+/* ===== Operator ===== */
 .operator { min-height: 100%; background: var(--c-side); }
 .operator-card { max-width: 1100px; margin: 0 auto var(--sp-6); padding: var(--sp-5); }
 .table-wrap { overflow-x: auto; }
@@ -110,7 +110,7 @@
 
 .only-mobile { display: none; }
 
-/* ===== טאבלט ===== */
+/* ===== Tablet ===== */
 @media (max-width: 1024px) {
   :root { --side-w: 260px; }
   .topic-grid { grid-template-columns: 1fr; }
@@ -119,7 +119,7 @@
   .auth-intro { padding: var(--sp-5); }
 }
 
-/* ===== טלפון: צ'אט במסך מלא, חלון הצד במגירה ===== */
+/* ===== Phone: full-screen chat, side panel in a drawer ===== */
 @media (max-width: 640px) {
   .only-mobile { display: inline-flex; }
   .help-pill { padding: 6px 10px; font-size: var(--fs-xs); }
@@ -145,7 +145,7 @@
 }
 @media (max-width: 640px) and (prefers-reduced-motion: reduce) { .nav-area { transition: none; } }
 
-/* ===== אוואטרים ופרופיל ===== */
+/* ===== Avatars and profile ===== */
 .me-avatar { border: 0; background: transparent; padding: 0; border-radius: 50%; flex: none; }
 .rail-me { padding: 0; overflow: hidden; }
 .profile-preview { display: flex; align-items: flex-start; gap: var(--sp-4); }
@@ -158,7 +158,7 @@
 .av-check { position: absolute; bottom: -2px; left: -2px; width: 20px; height: 20px; border-radius: 50%; background: var(--c-ink); color: #fff; display: grid; place-items: center; }
 dialog.modal.modal-wide { width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); }
 
-/* ===== מסך סיכום ===== */
+/* ===== Summary ===== */
 .summary { display: grid; gap: var(--sp-3); padding: var(--sp-2) 0; }
 .sum-card { background: #fff; border: 1.5px solid var(--c-line); border-radius: var(--r-card); padding: var(--sp-4); }
 .sum-card h2 { font-size: var(--fs-lg); }
@@ -186,11 +186,11 @@ dialog.modal.modal-wide { width: min(560px, calc(100vw - 32px)); max-height: cal
 .sum-privacy { text-align: center; }
 .sum-actions { display: flex; gap: var(--sp-2); justify-content: center; flex-wrap: wrap; }
 
-/* ===== לוגו ===== */
+/* ===== Logo ===== */
 .wordmark { font-weight: 700; letter-spacing: -0.01em; line-height: 1.15; display: inline-block; white-space: nowrap; color: var(--c-ink); margin: 0; }
 .wordmark-lens { display: inline-block; width: 0.72em; height: 0.72em; vertical-align: -0.15em; margin: 0 -0.02em 0 0.02em; }
 
-/* ===== עזרה ===== */
+/* ===== Help ===== */
 .help-lines { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
 .help-lines li { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); border: 1.5px solid var(--c-line); border-radius: 14px; padding: 8px 10px; flex-wrap: wrap; }
 .help-line-text { display: grid; gap: 2px; min-width: 0; flex: 1 1 220px; }
@@ -206,7 +206,7 @@ dialog.modal.modal-wide { width: min(560px, calc(100vw - 32px)); max-height: cal
 .help-subtitle { font-size: var(--fs-md); margin: var(--sp-4) 0 var(--sp-2); }
 .help-steps { margin: 0; padding-inline-start: 20px; display: grid; gap: 6px; font-size: var(--fs-sm); }
 
-/* ===== דשבורד מפעיל ===== */
+/* ===== Operator dashboard (print report) ===== */
 .op-main { max-width: 1200px; margin: 0 auto; padding: 0 var(--sp-4) var(--sp-6); display: grid; gap: var(--sp-3); }
 .op-head { padding: var(--sp-4) var(--sp-5); display: grid; grid-template-columns: 1fr auto; gap: var(--sp-3); align-items: start; }
 .op-head h1 { font-size: var(--fs-xl); }
@@ -241,7 +241,7 @@ dialog.modal.modal-wide { width: min(560px, calc(100vw - 32px)); max-height: cal
 .finding .tag { flex: none; margin-top: 2px; }
 @media (max-width: 900px) { .op-two { grid-template-columns: 1fr; } .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .op-head { grid-template-columns: 1fr; } }
 
-/* ===== דוח להדפסה ===== */
+/* ===== Print report ===== */
 .report-page { background: var(--c-side); min-height: 100%; padding: var(--sp-4); }
 .report-toolbar { max-width: 900px; margin: 0 auto var(--sp-3); display: flex; justify-content: space-between; }
 .report { max-width: 900px; margin: 0 auto; background: #fff; border-radius: var(--r-card); padding: var(--sp-6); display: grid; gap: var(--sp-5); }
@@ -258,7 +258,7 @@ dialog.modal.modal-wide { width: min(560px, calc(100vw - 32px)); max-height: cal
   .th-sort { pointer-events: none; }
 }
 
-/* ===== מצב מפעיל בחדרים ===== */
+/* ===== Operator mode in rooms ===== */
 .person-tag { margin-inline-start: auto; font-size: 11px; }
 .op-note { margin-top: var(--sp-3); background: var(--c-side); border-radius: 12px; padding: 8px 10px; }
 .op-preview { gap: var(--sp-4); padding: var(--sp-5); }
@@ -270,7 +270,7 @@ dialog.modal.modal-wide { width: min(560px, calc(100vw - 32px)); max-height: cal
 .op-agent-facts dd { margin: 0; }
 @media (max-width: 640px) { .op-agent-facts div { grid-template-columns: 1fr; gap: 2px; } }
 
-/* ===== שדה סיסמה עם הצגה/הסתרה ===== */
+/* ===== Password field with show/hide ===== */
 .password-wrap { position: relative; }
 .password-wrap .input { width: 100%; padding-left: 44px; }
 .password-toggle { position: absolute; left: 6px; top: 50%; transform: translateY(-50%);
@@ -279,7 +279,7 @@ dialog.modal.modal-wide { width: min(560px, calc(100vw - 32px)); max-height: cal
 .password-toggle:hover { background: var(--c-side); color: var(--c-ink); }
 .password-toggle:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
 
-/* ===== ספינר טעינה עם הלוגו ===== */
+/* ===== Logo loader ===== */
 .spinner { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-3); padding: var(--sp-4); color: var(--c-ink-soft); }
 .spinner-full { min-height: 100%; height: 100dvh; gap: var(--sp-4); }
 .spinner-mark { position: relative; }
@@ -298,7 +298,7 @@ dialog.modal.modal-wide { width: min(560px, calc(100vw - 32px)); max-height: cal
   .spinner-lens { animation: none; }
 }
 
-/* ===== המאמן ===== */
+/* ===== Coach ===== */
 .coach-card { display: grid; gap: var(--sp-2); border-color: var(--c-bubble-me); }
 .coach-card h3 { margin: 0; }
 .coach-head { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }

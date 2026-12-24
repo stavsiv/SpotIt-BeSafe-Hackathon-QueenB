@@ -1,5 +1,5 @@
-// שבעת הכלים של המאמן. כל כלי מקבל ctx = { db, userId, conversationId, state } מהשרת.
-// db הוא החיבור של הטרנזקציה. כלי פעולה בודק את התנאי מול הנתונים לפני שהוא כותב.
+// The coach's seven tools. Each tool gets ctx = { db, userId, conversationId, state } from the server.
+// db is the transaction client. Action tools check their condition against the data before writing.
 const { defineTool, ToolError } = require('../tools');
 const { TACTICS, GOALS, BADGES, LIMITS } = require('./catalog');
 
@@ -47,7 +47,7 @@ async function progress(db, userId) {
   return { ...totals, tactics, roomsTried: rooms.map(r => r.topic) };
 }
 
-// התקדמות במטרה: נספרות רק שיחות שהסתיימו אחרי שהמטרה נוצרה.
+// Goal progress: only chats that ended after the goal was created count.
 async function goalProgress(db, userId, goal) {
   const since = [userId, goal.created_at];
   const where = `${ENDED} AND c.ended_at > $2`;
@@ -79,8 +79,8 @@ async function scenarios(ctx) {
   return ctx.state.scenarios;
 }
 
-// מתי ההמלצה חייבת להיות לדמות חיובית: אחרי חסימה של דמות חיובית (B2),
-// או כשההמלצות האחרונות היו כולן לדמויות פוגעניות.
+// When the recommendation must be a positive character: after blocking a positive character (B2),
+// or when the recent recommendations were all harmful characters.
 async function mustBePositive(ctx) {
   const result = await conversationResult(ctx);
   if (result.code === 'B2') return true;

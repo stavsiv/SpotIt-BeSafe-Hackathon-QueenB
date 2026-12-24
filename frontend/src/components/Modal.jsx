@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { IconX } from '@tabler/icons-react';
 
-// דיאלוג נגיש: <dialog> מובנה שומר את הפוקוס בתוכו ונסגר ב-Escape.
+// Accessible dialog: native <dialog> traps focus and closes on Escape.
 export default function Modal({ open, onClose, title, children, wide }) {
   const ref = useRef(null);
   useEffect(() => {

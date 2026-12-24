@@ -11,7 +11,7 @@ const COLS = [
   { key: 'learning', label: 'למידה', get: u => u.learning?.delta ?? -99 }
 ];
 
-// טבלה לפי קוד אנונימי בלבד. בלי שם, כינוי או אימייל.
+// Table by anonymous code only. No name, nickname or email.
 export default function UsersTable({ rows }) {
   const [sort, setSort] = useState({ key: 'signs', dir: -1 });
   const sorted = useMemo(() => {

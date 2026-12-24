@@ -1,7 +1,7 @@
 import Spinner from '../Spinner';
 import { topicName, tacticName } from '../../lib/analytics';
 
-// כל הדמויות: סוג, טקטיקה ומצב. רק מפעיל/ה רואה את זה.
+// All characters: role, tactic and status. Operator only.
 export default function AgentsTable({ agents }) {
   if (!agents) return <Spinner size={40} />;
   return (

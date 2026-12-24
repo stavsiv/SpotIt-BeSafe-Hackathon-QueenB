@@ -1,5 +1,5 @@
-// מצב חוקים: אותם כלים בדיוק, אבל ההחלטות לפי לוגיקה קבועה. רץ כשאין מפתח OpenAI,
-// כשהמודל נכשל, וגם כדי להשלים מה שהמודל לא עשה (מטרה או המלצה חסרות).
+// Rules mode: exactly the same tools, but decisions follow fixed logic. Runs when there is no OpenAI key,
+// when the model fails, and to complete what the model skipped (missing goal or recommendation).
 const { GOALS, BADGES, TACTICS } = require('./catalog');
 
 const byName = tools => Object.fromEntries(tools.map(t => [t.name, t]));
@@ -14,8 +14,8 @@ function pickGoal(p, completed) {
   return order.find(kind => kind !== completed && GOALS[kind]);
 }
 
-// דמות פוגענית: הטקטיקה החלשה ביותר קודם (המשיכה אחרי דגל, לא זוהתה אף פעם, תגובה איטית).
-// דמות חיובית: חדר שעוד לא נוסה, ואם אין, סבב קבוע לפי מספר השיחות.
+// Harmful character: weakest tactic first (continued after a flag, never recognized, slow reaction).
+// Positive character: a room not tried yet; otherwise a fixed rotation by chat count.
 function pickNext(list, p, mustBePositive) {
   const others = list.agents.filter(a => a.agentId !== list.currentAgentId);
   const stat = tactic => p.tactics.find(t => t.tactic === tactic) ?? { missed: 0, spotted: 0, avgReaction: null };
@@ -54,7 +54,7 @@ async function runRules(ctx, tools) {
   }
 }
 
-// לא מנסים להעניק תג שכבר קיים, כדי שיומן הכלים יישאר קצר.
+// Don't try to award a badge that already exists, to keep the tool log short.
 async function hasBadge(ctx, badge) {
   const { rows } = await ctx.db.query('SELECT 1 FROM user_badges WHERE user_id = $1 AND badge = $2', [ctx.userId, badge]);
   return rows.length > 0;

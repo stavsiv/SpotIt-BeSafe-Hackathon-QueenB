@@ -1,7 +1,7 @@
 import { api } from './client';
 
-// סוכנים שמבצעים פעולות (backend/agents). כרגע רק המאמן, לתלמידות בלבד.
-// בקשה אחת לכל שיחה, גם כש-React מריץ את האפקט פעמיים (StrictMode בפיתוח).
+// Action agents (backend/agents). Currently only the coach, for students.
+// One request per chat, even when React runs the effect twice (StrictMode in dev).
 const coachRuns = new Map();
 
 export const agentsApi = {

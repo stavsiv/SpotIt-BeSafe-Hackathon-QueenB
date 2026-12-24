@@ -7,7 +7,7 @@ import { agentAvatar } from '../lib/avatars';
 import Spinner from './Spinner';
 import { tacticOf } from '../lib/tactics';
 
-// חלון הצד: ברכה, כינוי, חדרי הנושא, ואחרי בחירה רשימת המשתמשים/ות בחדר.
+// Side panel: greeting, nickname, topic rooms, and after choosing one, the users in the room.
 export default function SidePanel({ rooms, room, agents, loadingAgents, activeAgentId, onRoom, onBack, onAgent, onRandom, onProfile, operator = false, agentInfo = {}, coach = null }) {
   const { user } = useAuth();
   const sorted = [...rooms].sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));

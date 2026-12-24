@@ -1,6 +1,6 @@
-// יוצר משתמש מפעיל (operator). אין הרשמה ציבורית למפעילים.
-// הרצה מתוך backend:  npm run create-operator -- operator@example.com
-// הסיסמה נשאלת בטרמינל ולא נשמרת בהיסטוריית הפקודות.
+// Creates an operator user. There is no public sign-up for operators.
+// Run from backend:  npm run create-operator -- operator@example.com
+// The password is prompted in the terminal and not kept in shell history.
 const path = require('path');
 const readline = require('readline/promises');
 require('dotenv').config({ path: path.join(__dirname, '..', '.env'), quiet: true });

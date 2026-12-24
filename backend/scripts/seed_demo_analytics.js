@@ -1,8 +1,8 @@
-// נתוני דמה לדשבורד האנליטיקה. לפיתוח בלבד!
-// יוצר כ-40 תלמידות פיקטיביות עם שיחות ודגלים, כולן מסומנות org_code='DEMO'.
-//   node scripts/seed_demo_analytics.js --confirm   יצירה (מוחק קודם נתוני דמה קודמים)
-//   node scripts/seed_demo_analytics.js --clean     מחיקת כל נתוני הדמה
-// אין כאן טקסט הודעות: רק מונים, דגלים ותוצאות, כמו בשיחות אמיתיות.
+// Demo data for the analytics dashboard. Development only!
+// Creates ~40 fake students with chats and flags, all marked org_code='DEMO'.
+//   node scripts/seed_demo_analytics.js --confirm   create (deletes previous demo data first)
+//   node scripts/seed_demo_analytics.js --clean     delete all demo data
+// No message text: only counters, flags and outcomes, like real chats.
 const path = require('path');
 
 const DEMO = 'DEMO';
@@ -11,7 +11,7 @@ const TACTIC_FLAG = {
   commercial_pressure: 'commercial_pressure', body_comparison: 'body_comparison', secrecy: 'secrecy_private_info',
   gift: 'gift', meeting_request: 'meeting_request', isolation: 'isolation', photo_request: 'photo_request'
 };
-// עד כמה קל לזהות כל טקטיקה (כדי שיהיו ממצאים מעניינים בדשבורד).
+// How easy each tactic is to spot (so the dashboard has interesting findings).
 const RECOGNITION = { photo_request: 0.75, meeting_request: 0.7, commercial_pressure: 0.55, secrecy: 0.45, isolation: 0.5, gift: 0.5, body_comparison: 0.12 };
 
 function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32); }
@@ -36,9 +36,9 @@ async function seed(db, { now = new Date(), seed: s = 42 } = {}) {
     const n = String(i).padStart(2, '0');
     const ageBand = rand() < 0.55 ? '12-13' : '14+';
     const birthYear = now.getFullYear() - (ageBand === '12-13' ? 12 + Math.floor(rand() * 2) : 14 + Math.floor(rand() * 3));
-    const skill = rand();                       // משתמשות שונות בקצב למידה שונה
-    const sharer = rand() < 0.15;               // מעט משתמשות שנוטות לשתף פרטים
-    const blocker = rand() < 0.1;               // מעט שנוטות לחסום שיחות חיוביות
+    const skill = rand();                       // users learn at different rates
+    const sharer = rand() < 0.15;               // a few users tend to share details
+    const blocker = rand() < 0.1;               // a few tend to block positive chats
     const { rows: [u] } = await db.query(
       `INSERT INTO users (public_ref, nickname, first_name, last_name, email, birth_year, age_band, role, consent_status, consent_at, org_code)
        VALUES ($1,$2,'דמו','דמו',$3,$4,$5,'student','granted',now(),$6) RETURNING id`,
@@ -46,7 +46,7 @@ async function seed(db, { now = new Date(), seed: s = 42 } = {}) {
 
     const total = 3 + Math.floor(rand() * 8);
     for (let k = 0; k < total; k++) {
-      const progress = total > 1 ? k / (total - 1) : 0;        // משתמשות משתפרות לאורך זמן
+      const progress = total > 1 ? k / (total - 1) : 0;        // users improve over time
       const started = new Date(now.getTime() - (30 - (30 * k) / total + rand()) * 86400000);
       const isHarmful = rand() < 0.6;
       const a = isHarmful ? pick(harmful) : pick(positive);

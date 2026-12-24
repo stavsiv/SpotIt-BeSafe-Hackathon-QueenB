@@ -1,14 +1,14 @@
-// ממצאים והמלצות לפי חוקים קבועים (בלי LLM), כדי שיהיו שקופים וניתנים לבדיקה.
-// הספים כאן, כדי שיהיה קל לשנות אותם.
+// Findings and recommendations from fixed rules (no LLM), so they are transparent and testable.
+// Thresholds live here so they are easy to change.
 const T = {
-  lowRecognition: 40,      // % זיהוי (B1) נמוך בטקטיקה
-  highContinued: 25,       // % המשך אחרי דגל בנושא
-  highSelfShare: 10,       // % שיחות עם שיתוף פרטים
-  highOverBlocking: 20,    // % חסימה מוגזמת
-  ageGap: 15,              // פער בנקודות אחוז בזיהוי בין טווחי גיל
-  userContinued: 2,        // D לפחות פעמיים
-  userOverBlocked: 3,      // B2 לפחות 3 פעמים
-  userSelfShared: 2        // שיתוף פרטים לפחות פעמיים
+  lowRecognition: 40,      // % recognition (B1) low for a tactic
+  highContinued: 25,       // % continued after a flag, per topic
+  highSelfShare: 10,       // % chats with personal details shared
+  highOverBlocking: 20,    // % over-blocking
+  ageGap: 15,              // recognition gap between age bands, in percentage points
+  userContinued: 2,        // D at least twice
+  userOverBlocked: 3,      // B2 at least 3 times
+  userSelfShared: 2        // shared personal details at least twice
 };
 
 const TACTIC_HE = {

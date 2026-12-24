@@ -20,7 +20,7 @@ export function RequireRole({ role, children }) {
   return children;
 }
 
-// דפי התחברות והרשמה: מי שכבר מחובר/ת עובר/ת ישר פנימה.
+// Login and register pages: signed-in users go straight in.
 export function GuestOnly({ children }) {
   const { user, ready } = useAuth();
   if (!ready) return <Loading />;

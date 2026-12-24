@@ -7,7 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import { validateNickname } from '../lib/validation';
 import { AvatarArt, CHARACTERS, INTERESTS } from '../lib/avatars';
 
-// "הפרופיל שלי": כינוי ואוואטר. mode="welcome" מוצג אחרי התחברות.
+// "My profile": nickname and avatar. mode="welcome" is shown after login.
 export default function ProfileDialog({ open, onClose, mode }) {
   const { user, setNickname, setAvatar } = useAuth();
   const [nickname, setNick] = useState(user?.nickname ?? '');

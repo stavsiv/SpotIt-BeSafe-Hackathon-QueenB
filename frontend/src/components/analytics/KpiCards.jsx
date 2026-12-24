@@ -3,7 +3,7 @@ import { InfoTip } from './Panel';
 import { INFO, toneOf, TONE_LABEL } from '../../lib/analyticsInfo';
 import { pct, num } from '../../lib/analytics';
 
-// כרטיס מדד: ערך גדול, תווית, אייקון i, ובמעבר עכבר פירוט המספרים שמאחורי הערך.
+// KPI card: big value, label, info icon, and on hover the numbers behind the value.
 function Kpi({ icon: Icon, value, label, info, detail, tone = 'none', size = 'lg', color }) {
   return (
     <div className={`kpi2 kpi2-${size} tipwrap tip-center`} tabIndex={0} aria-label={`${label}: ${value}. ${detail || ''}`}>

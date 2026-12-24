@@ -5,8 +5,8 @@ import { agentsApi } from '../api/agents';
 import { he } from '../i18n/he';
 import { topicOf } from '../lib/topics';
 
-// כרטיס "המאמן שלך" במסך הסיכום. המאמן רץ בשרת פעם אחת לכל שיחה.
-// בשגיאה, או אחרי עצירה בגלל מצוקה, הכרטיס פשוט לא מוצג.
+// "Your coach" card on the summary screen. The coach runs on the server once per chat.
+// On error, or after a distress stop, the card is simply not shown.
 export default function CoachCard({ conversationId, onPractice, onLoaded }) {
   const [state, setState] = useState({ status: 'loading' });
   const c = he.coach;

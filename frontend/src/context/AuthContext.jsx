@@ -7,7 +7,7 @@ const AuthContext = createContext(null);
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [ready, setReady] = useState(false);
-  // אחרי התחברות (לא אחרי רענון) מציעים לשנות כינוי, כדי שאפשר יהיה להחליף אותו בכל כניסה.
+  // After login (not on refresh), offer to change the nickname, so it can be changed on every sign-in.
   const [welcome, setWelcome] = useState(false);
 
   useEffect(() => {
@@ -20,7 +20,7 @@ export function AuthProvider({ children }) {
   const consumeWelcome = useCallback(() => setWelcome(false), []);
   const setNickname = useCallback(async n => { const u = await authApi.setNickname(n); setUser(u); return u; }, []);
   const setAvatar = useCallback(async a => { const u = await authApi.setAvatar(a); setUser(u); return u; }, []);
-  // כשבקשה מחזירה 401 (העוגייה פגה), מנתקים את המשתמש/ת באתר.
+  // When a request returns 401 (cookie expired), log the user out in the app.
   const handleAuthError = useCallback(e => { if (e instanceof ApiError && e.status === 401) setUser(null); }, []);
 
   const value = useMemo(() => ({ user, ready, welcome, consumeWelcome, login, register, logout, setNickname, setAvatar, handleAuthError }),

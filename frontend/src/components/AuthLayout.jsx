@@ -4,7 +4,7 @@ import { he } from '../i18n/he';
 import HelpDialog from './HelpDialog';
 import { Wordmark } from './Logo';
 
-// מעטפת למסכי ההתחברות וההרשמה: צד מיתוג פסטלי וכרטיס טופס. החדרים מוצגים רק אחרי ההתחברות.
+// Wrapper for login and register: pastel brand side and a form card. Rooms show only after login.
 export default function AuthLayout({ title, children }) {
   const [help, setHelp] = useState(false);
   return (

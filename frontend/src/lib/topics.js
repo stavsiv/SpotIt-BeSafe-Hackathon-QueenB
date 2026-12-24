@@ -1,6 +1,6 @@
 import { IconPalette, IconSalad, IconBallBasketball, IconDeviceTv, IconMoodSmile } from '@tabler/icons-react';
 
-// מידע תצוגה לכל חדר. המזהה (id) מגיע מהשרת (agents.topic).
+// Display info per room. The id comes from the server (agents.topic).
 export const TOPICS = {
   hobby: { name: 'תחביבים', desc: 'ציור, מוזיקה, צילום ועוד', Icon: IconPalette, tone: 'hobby' },
   food: { name: 'תזונה', desc: 'אוכל, בישול והרגלים', Icon: IconSalad, tone: 'food' },

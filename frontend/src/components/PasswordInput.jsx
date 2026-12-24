@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { IconEye, IconEyeOff } from '@tabler/icons-react';
 
-// שדה סיסמה עם כפתור הצגה/הסתרה של מה שהוקלד.
+// Password field with a show/hide toggle.
 export default function PasswordInput(props) {
   const [show, setShow] = useState(false);
   return (

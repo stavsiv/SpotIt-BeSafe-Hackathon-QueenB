@@ -1,4 +1,4 @@
-// אותם כללים כמו בשרת (backend/auth/validation.js), כדי להציג שגיאה לפני השליחה.
+// Same rules as the server (backend/auth/validation.js), to show errors before submitting.
 const clean = v => (typeof v === 'string' ? v.normalize('NFKC').trim().replace(/\s+/gu, ' ') : '');
 
 export const MIN_AGE = 12;
@@ -30,7 +30,7 @@ export function validateRegistration(f) {
   return errors;
 }
 
-// השרת מחזיר קוד שגיאה כמו invalid_email. מוצאים לאיזה שדה הוא שייך.
+// The server returns an error code like invalid_email. Find which field it belongs to.
 export const fieldOfError = code => ({
   invalid_email: 'email', email_taken: 'email', invalid_password: 'password', invalid_firstName: 'firstName',
   invalid_lastName: 'lastName', invalid_nickname: 'nickname', nickname_taken: 'nickname',

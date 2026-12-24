@@ -1,5 +1,5 @@
-// שאילתות קבועות לאנליטיקה. רק מונים, דגלים ותוצאות, בלי טקסט הודעות.
-// כל השאילתות מבוססות על CTE אחד (BASE) עם פרמטרי סינון $1..$4.
+// Fixed analytics queries. Counters, flags and outcomes only, no message text.
+// All queries build on one CTE (BASE) with filter params $1..$4.
 const { filterParams } = require('./filters');
 
 const BASE = `
@@ -19,7 +19,7 @@ WITH c AS (
     AND ($4::text IS NULL OR a.topic = $4)
 )`;
 
-// אותם מונים לכל רמת פילוח. החישוב לאחוזים נעשה ב-kpis.js.
+// Same counters for every breakdown level. Percentages are computed in kpis.js.
 const METRICS = `
   count(*)::int AS chats,
   count(DISTINCT user_id)::int AS users,
@@ -70,7 +70,7 @@ function createAnalyticsRepository(pool) {
           max(started_at) AS last_chat_at
         FROM c GROUP BY public_ref ORDER BY public_ref`, filters);
     },
-    // רשימת זמני התגובה לפי סדר כרונולוגי לכל משתמשת, לחישוב הלמידה.
+    // Each user's reaction times in chronological order, for the learning metric.
     async reactions(filters) {
       return run(`${BASE}
         SELECT public_ref, array_agg(reaction_turn ORDER BY started_at) AS turns

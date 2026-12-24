@@ -3,7 +3,7 @@ const { COOKIE_NAME } = require('./tokens');
 const uuid = v => typeof v === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 
 function createAuthMiddleware({ users, tokens }) {
-  // מזהה את המשתמשת לפי עוגיית ההתחברות בלבד, אף פעם לא לפי גוף הבקשה.
+  // Identifies the user by the session cookie only, never by the request body.
   function authenticate(req, res, next) {
     const id = tokens.verify(req.cookies?.[COOKIE_NAME] ?? '');
     if (!uuid(id)) return res.status(401).json({ error: 'unauthorized' });
@@ -20,8 +20,8 @@ function requireRole(role) {
   return (req, res, next) => req.user?.role === role ? next() : res.status(403).json({ error: 'forbidden' });
 }
 
-// הגנת CSRF: בקשות שמשנות נתונים חייבות להיות JSON. טופס מאתר זר לא יכול לשלוח JSON בלי
-// אישור CORS, ועם העוגייה sameSite=lax זה חוסם שליחה מאתרים אחרים.
+// CSRF protection: writes must be JSON. A form on another site cannot send JSON without
+// a CORS preflight, and with the sameSite=lax cookie this blocks cross-site writes.
 function requireJsonForWrites(req, res, next) {
   if (['GET', 'HEAD', 'OPTIONS'].includes(req.method) || req.is('application/json')) return next();
   return res.status(415).json({ error: 'json_required' });

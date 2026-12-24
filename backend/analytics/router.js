@@ -1,4 +1,4 @@
-// /api/operator/analytics: מדדים ודוחות למפעיל/ה בלבד.
+// /api/operator/analytics: metrics and reports, operator only.
 const express = require('express');
 const { requireRole } = require('../auth/middleware');
 const { parseFilters } = require('./filters');

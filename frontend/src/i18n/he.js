@@ -1,4 +1,4 @@
-// כל הטקסטים באתר. פנייה בקו נטוי כדי להתאים לבנים ולבנות.
+// All UI text. Slash forms address both boys and girls.
 export const he = {
   appName: 'SpotIt',
   tagline: 'מרחב חינוכי שנועד להעלות מודעות ולהילחם בפגיעות ובסכנות שברשת.',
@@ -77,7 +77,7 @@ export const he = {
   help: {
     title: 'את/ה לא לבד',
     intro: 'אם משהו ברשת או בשיחה מטריד אותך, אפשר לעצור בכל רגע ולפנות לעזרה.',
-    // נבדק מול האתרים הרשמיים בדצמבר 2026. שעות יכולות להשתנות, כדאי לבדוק מדי פעם.
+    // Checked against the official sites in December 2026. Hours may change; re-check from time to time.
     lines: [
       { name: 'מוקד 105: הגנה על ילדים ונוער ברשת', phone: '105', hours: 'טלפון 24/7', whatsapp: '052-1210105' },
       { name: 'ער״ן: עזרה נפשית ראשונה', phone: '1201', hours: 'טלפון 24/7', whatsapp: '052-8451201', whatsappHours: 'וואטסאפ וצ׳אט: כל יום מ־08:00 עד 02:00' },

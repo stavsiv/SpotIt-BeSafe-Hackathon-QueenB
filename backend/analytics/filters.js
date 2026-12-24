@@ -1,4 +1,4 @@
-// בדיקת פרמטרי הסינון של האנליטיקה (מגיעים מ-query string).
+// Validates analytics filter params (from the query string).
 const AGE_BANDS = ['12-13', '14+'];
 const TOPIC_RE = /^[a-z_]{1,20}$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -24,7 +24,7 @@ function parseFilters(query = {}) {
   return { filters: f };
 }
 
-// הסדר של הפרמטרים תואם ל-$1..$4 בשאילתת הבסיס (queries.js).
+// Param order matches $1..$4 in the base query (queries.js).
 const filterParams = f => [f.from, f.to, f.ageBand, f.topic];
 
 module.exports = { parseFilters, filterParams, AGE_BANDS };

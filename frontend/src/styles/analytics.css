@@ -1,6 +1,6 @@
-/* דשבורד המפעיל/ה, גרסה 2: כרטיסי KPI, גרפים עם פרטים במעבר עכבר, אייקון i ופינת המלצות. */
+/* Operator dashboard v2: KPI cards, hover charts, info icons and a recommendations panel. */
 .operator-v2 {
-  /* גווני פסטל מהפלטה של האפליקציה, מעט עמוקים יותר כדי שהעמודות ייקראו על לבן */
+  /* Pastel tones from the app palette, slightly deeper so bars read on white */
   --chart-good: #A8DCA6; --chart-warn: #F8D49C; --chart-bad: #F2A9A9; --chart-line: #E08C8C;
   --chart-b1: #A8DCA6; --chart-c: #D3EFD1; --chart-a: #F2A9A9; --chart-b2: #A9BFE6;
   --chart-b3: #CBC3D6; --chart-e: #F8D49C; --chart-none: #E7E2EC;
@@ -8,7 +8,7 @@
 }
 .operator-v2 .op-main { gap: var(--sp-4); }
 
-/* ---- tooltip משותף: נפתח ב-hover ובפוקוס, בלי JS ---- */
+/* ---- Shared tooltip: opens on hover and focus, no JS ---- */
 .tipwrap { position: relative; }
 .tip {
   position: absolute; bottom: calc(100% + 8px); inset-inline-start: 50%; transform: translateX(50%);
@@ -31,13 +31,13 @@
 .tip-rich .is-cur { color: var(--c-accent-strong); background: var(--c-hobby); border-radius: 6px; padding: 0 4px; margin-inline: -4px; }
 .tip-rich > b:first-child { color: var(--c-accent-strong); }
 
-/* אייקון i */
+/* Info icon */
 .info-tip { display: inline-flex; }
 .info-btn { border: 0; background: none; padding: 2px; color: var(--c-ink-soft); border-radius: 50%; display: inline-flex; cursor: help; }
 .info-btn:hover, .info-btn:focus-visible { color: var(--c-accent-strong); background: var(--c-hobby); }
 .info-tip > .tip { width: 260px; }
 
-/* ---- כרטיסי KPI ---- */
+/* ---- KPI cards ---- */
 .kpi2-wrap { display: grid; gap: var(--sp-3); }
 .kpi2-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-3); }
 .kpi2 {
@@ -60,7 +60,7 @@
 .kpi2-sm .kpi2-value { font-size: 22px; }
 .kpi2-sm .kpi2-status { justify-self: end; }
 
-/* ---- גריד הגרפים ---- */
+/* ---- Charts grid ---- */
 .opd-grid {
   display: grid; gap: var(--sp-4);
   grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(300px, 0.95fr);
@@ -78,7 +78,7 @@
 .seg-sm .seg-btn { padding: 3px 10px; font-size: var(--fs-xs); }
 .input-sm { padding: 4px 10px; font-size: var(--fs-sm); height: auto; }
 
-/* ---- עמודות אנכיות (טקטיקות) ---- */
+/* ---- Vertical columns (tactics) ---- */
 .colchart-plot { position: relative; height: 220px; margin-inline-start: 38px; }
 .colchart-grid { position: absolute; inset: 0; }
 .colchart-tick { position: absolute; inset-inline: 0; border-top: 1px solid var(--c-line); }
@@ -102,7 +102,7 @@
 .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
 .dot.is-good { background: var(--chart-good); } .dot.is-warn { background: var(--chart-warn); } .dot.is-bad { background: var(--chart-bad); }
 
-/* ---- טבעת קודי סיום ---- */
+/* ---- Outcome-code donut ---- */
 .donut { display: grid; gap: var(--sp-3); justify-items: center; }
 .donut-chart { position: relative; width: 180px; height: 180px; }
 .donut-chart svg { width: 100%; height: 100%; }
@@ -117,7 +117,7 @@
 .donut-code { font-weight: 600; direction: ltr; text-align: end; }
 .donut-label { color: var(--c-ink-soft); }
 
-/* ---- עמודות אופקיות (השוואה) ---- */
+/* ---- Horizontal bars (compare) ---- */
 .hbars { display: grid; gap: 4px; }
 .hbars-caption { margin-bottom: 6px; }
 .hbar { display: grid; grid-template-columns: 150px minmax(0, 1fr) 56px; gap: 10px; align-items: center; padding: 5px 6px; border-radius: 8px; outline: none; }
@@ -133,7 +133,7 @@
 .hbar-na { font-size: 11px; color: var(--c-ink-soft); padding-inline-start: 8px; }
 .hbar-val { text-align: end; font-size: var(--fs-sm); direction: ltr; }
 
-/* ---- המלצות ---- */
+/* ---- Recommendations ---- */
 .recs { display: grid; gap: var(--sp-3); }
 .recs-sum { display: flex; gap: 6px; flex-wrap: wrap; }
 .recs-chip { font-size: var(--fs-xs); border-radius: var(--r-pill); padding: 3px 10px; font-weight: 500; }
@@ -152,7 +152,7 @@
 .rec.is-medium { border-inline-start-color: var(--chart-warn); } .rec.is-medium .rec-icon { background: var(--c-food); color: var(--c-food-ink); } .rec.is-medium .rec-level { color: var(--c-food-ink); }
 .rec.is-low, .rec.is-info { border-inline-start-color: var(--chart-b2); } .rec.is-low .rec-icon, .rec.is-info .rec-icon { background: var(--c-series); color: var(--c-series-ink); } .rec.is-low .rec-level, .rec.is-info .rec-level { color: var(--c-series-ink); }
 
-/* ---- לשוניות הפירוט ---- */
+/* ---- Detail tabs ---- */
 .details-scroll { max-height: 520px; overflow: auto; border-radius: 12px; }
 .details-scroll .table th { position: sticky; top: 0; z-index: 1; }
 .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--c-line); margin-bottom: var(--sp-3); overflow-x: auto; }
@@ -178,11 +178,11 @@
 @media (hover: none) { .kpi2 > .tip-detail { display: none; } }
 .dot-line { width: 16px; border-top: 2px dashed var(--chart-line); display: inline-block; }
 
-/* בחירה פעילה בגוון לילך, במקום שחור */
+/* Active choice in lilac instead of black */
 .operator-v2 .seg-btn.is-on { background: var(--c-hobby); color: var(--c-accent-strong); border-color: var(--c-accent); }
 .operator-v2 .tab.is-on { color: var(--c-accent-strong); border-bottom-color: var(--c-accent); }
 .operator-v2 .kpi2:hover, .operator-v2 .kpi2:focus-visible { border-color: var(--c-accent); }
 
-/* כפתור ניקוי הסינון, מיושר לתחתית השדות */
+/* Clear-filters button, aligned to the bottom of the fields */
 .filters-clear { align-self: end; justify-self: start; display: inline-flex; align-items: center; gap: 6px; height: 36px; }
 .filters-clear:disabled { opacity: .45; cursor: default; }

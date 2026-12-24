@@ -8,7 +8,7 @@ import { topicOf } from '../lib/topics';
 
 const t = he.operatorView;
 
-// במצב מפעיל, לחיצה על דמות מציגה את הפרטים שלה במקום לפתוח שיחה.
+// In operator mode, clicking a character shows its details instead of opening a chat.
 export default function OperatorAgentCard({ agent, info }) {
   if (!agent) {
     return (

@@ -1,14 +1,14 @@
-// ולידציה של קלט ההרשמה וההתחברות, וגזירת טווח גיל וקוד אנונימי.
+// Validates register/login input, and derives the age band and anonymous code.
 const crypto = require('crypto');
 
 const MIN_AGE = 12;
-// רשימה סגורה של אוואטרים. אותם מפתחות בפרונט (frontend/src/lib/avatars.jsx).
+// Closed list of avatars. Same keys in the frontend (frontend/src/lib/avatars.jsx).
 const AVATARS = Object.freeze([
   'hoodie', 'cap', 'curls', 'bun', 'beanie', 'longhair', 'spacebuns', 'buzz', 'bucket', 'sidetail',
   'headphones', 'gaming', 'skate', 'camera', 'brush', 'music', 'basketball', 'planet'
 ]);
 const CONSENT_VERSION = 'hack-v1';
-const REF_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // בלי 0/O ו-1/I שמתבלבלים
+const REF_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no 0/O or 1/I, which are easy to confuse
 
 function text(value, max) {
   if (typeof value !== 'string') return null;
@@ -21,7 +21,7 @@ function email(value) {
   return s && /^[^\s@]{1,64}@[^\s@]+\.[^\s@]{2,}$/u.test(s) ? s.toLowerCase() : null;
 }
 
-// bcrypt משתמש רק ב-72 הבתים הראשונים, ולכן מגבילים לפי בתים ולא לפי תווים.
+// bcrypt only uses the first 72 bytes, so the limit is in bytes, not characters.
 function password(value) {
   return typeof value === 'string' && value.length >= 8 && Buffer.byteLength(value, 'utf8') <= 72 ? value : null;
 }
@@ -31,7 +31,7 @@ function personName(value) {
   return s && /^\p{L}[\p{L}\p{M} '\-]*$/u.test(s) ? s : null;
 }
 
-// הכינוי מוצג בחדרים, ולכן אסור שישמש לשיתוף מייל או טלפון.
+// The nickname is shown in rooms, so it must not be used to share an email or phone.
 function nickname(value) {
   const s = text(value, 30);
   if (!s || s.length < 2) return null;
@@ -39,8 +39,8 @@ function nickname(value) {
   return s;
 }
 
-// הגיל מחושב לפי שנה בלבד (אין תאריך לידה מלא), כמו במסמך v3.
-// null מוחק את הבחירה (חזרה לאות של הכינוי).
+// Age is computed from the year only (no full birth date), as in schema doc v3.
+// null clears the choice (back to the nickname initial).
 function avatar(value) {
   if (value === null) return { value: null };
   return typeof value === 'string' && AVATARS.includes(value) ? { value } : null;

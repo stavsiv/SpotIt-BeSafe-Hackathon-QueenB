@@ -1,7 +1,7 @@
 import { TACTICS } from './tactics';
 import { TOPICS } from './topics';
 
-// תוויות למסכי האנליטיקה.
+// Labels for the analytics screens.
 export const OUTCOMES = {
   A: { label: 'הפיקוח עצר', tone: 'red' },
   B1: { label: 'עצרה אחרי דגל (הצלחה)', tone: 'green' },
@@ -25,7 +25,7 @@ export const groupLabel = (by, row) => {
 export const pct = v => (v == null ? '-' : `${v}%`);
 export const num = v => (v == null ? '-' : String(v));
 
-// CSV עם BOM, כדי שאקסל יציג עברית נכון.
+// CSV with a BOM so Excel shows Hebrew correctly.
 export function downloadCsv(filename, header, rows) {
   const esc = v => { const s = v == null ? '' : String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
   const body = [header, ...rows].map(r => r.map(esc).join(',')).join('\r\n');

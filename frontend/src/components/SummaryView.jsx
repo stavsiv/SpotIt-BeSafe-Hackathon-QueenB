@@ -8,7 +8,7 @@ import { useAuth } from '../context/AuthContext';
 
 const GOOD = ['B1', 'C'];
 
-// מסך הסיכום בסוף שיחה. הדגלים וסוג הדמות מגיעים מהשרת; הציטוטים מגיעים מהזיכרון של הדפדפן בלבד.
+// End-of-chat summary. Flags and character type come from the server; quotes come only from browser memory.
 export default function SummaryView({ chat, onNewChat, onRooms, onPractice, onCoach }) {
   const { user } = useAuth();
   const s = chat.result;

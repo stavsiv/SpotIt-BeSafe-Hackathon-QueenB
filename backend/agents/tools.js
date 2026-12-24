@@ -1,11 +1,11 @@
-// כלים של סוכנים: רשימה סגורה, ארגומנטים שנבדקים מול סכמה, וזהות שמגיעה רק מ-ctx.
-// ctx נבנה בשרת מתוך authenticate. המודל אף פעם לא בוחר על איזו משתמשת לפעול.
+// Agent tools: a closed list, arguments validated against a schema, and identity taken only from ctx.
+// ctx is built on the server from authenticate. The model never chooses which user to act on.
 
 class ToolError extends Error {
   constructor(code) { super(code); this.code = code; }
 }
 
-// בודק סכמה פשוטה: אובייקט עם שדות string או integer, enum או pattern, required, בלי שדות נוספים.
+// Simple schema check: an object with string or integer fields, enum or pattern, required, no extra fields.
 function validate(schema, args) {
   if (args === null || typeof args !== 'object' || Array.isArray(args)) return 'args_not_object';
   const props = schema.properties ?? {};
@@ -27,7 +27,7 @@ function defineTool({ name, description, parameters = { type: 'object', properti
   const schema = { additionalProperties: false, ...parameters, required: parameters.required ?? [] };
   return Object.freeze({
     name, description, schema,
-    // הצורה שנשלחת ל-OpenAI (Responses API, function calling).
+    // The shape sent to OpenAI (Responses API, function calling).
     spec: { type: 'function', name, description, parameters: schema, strict: true },
     async run(ctx, args) {
       const problem = validate(schema, args ?? {});

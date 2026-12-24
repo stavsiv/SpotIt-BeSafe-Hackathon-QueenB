@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-// /api עובר לשרת הבקאנד, כך שעוגיית ההתחברות היא באותה כתובת ואין צורך ב-CORS.
+// /api is proxied to the backend, so the session cookie is same-origin and no CORS is needed.
 export default defineConfig({
   plugins: [react()],
   server: {

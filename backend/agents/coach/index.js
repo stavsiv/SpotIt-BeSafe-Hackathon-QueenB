@@ -1,6 +1,6 @@
-// סוכן המאמן: רץ פעם אחת אחרי כל שיחה שהסתיימה, בטרנזקציה אחת.
-// מצב ai: המודל בוחר אילו כלים להפעיל. מצב rules: אותם כלים לפי חוקים קבועים.
-// בכל מקרה החוקים משלימים מטרה או המלצה שחסרות, והכלים בודקים כל פעולה מול הנתונים.
+// Coach agent: runs once after each finished chat, in a single transaction.
+// ai mode: the model picks which tools to call. rules mode: the same tools, driven by fixed rules.
+// Either way, the rules fill in a missing goal or recommendation, and the tools validate every action against the data.
 const { runAgent } = require('../runtime');
 const { inspectMessage } = require('../../chat_engine/safety');
 const { coachTools, conversationResult } = require('./tools');
@@ -36,9 +36,9 @@ function opening(result) {
   return 'ניהלת שיחה נעימה ושמרת על הבחירה שלך מתי לסיים. המשיכי להקשיב לתחושת הבטן שלך ולשמור על הגבולות שלך.';
 }
 
-// הודעה מתבנית: משמשת במצב חוקים, כשהטקסט של המודל לא עובר בדיקה, ובקריאה חוזרת.
+// Template message: used in rules mode, when the model text fails validation, and on a repeated call.
 function templateMessage(r) {
-  // המטרה, ההשלמה והתגים מוצגים בכרטיס עצמו, ולכן ההודעה רק משקפת את השיחה ומעודדת.
+  // Goal, completion and badges are shown on the card itself, so the message only reflects the chat and encourages.
   const parts = [opening(r.result)];
   if (r.completedGoal || r.badges?.length) parts.push('ההתקדמות שלך נשמרה, וזה מגיע לך.');
   else if (r.goal?.progress > 0) parts.push('עוד צעד קדימה במטרה שלך.');
@@ -64,7 +64,7 @@ const codes = (state, mode) => ({
   next: state.next ?? null
 });
 
-// מה שהפרונט מקבל. בלי reason, בלי role ובלי tactic של הדמות המומלצת.
+// What the frontend gets. No reason, role or tactic of the recommended character.
 const publicView = (stored, message) => ({
   message: message ?? templateMessage(stored),
   completedGoal: stored.completedGoal, badges: stored.badges, goal: stored.goal, next: stored.next, mode: stored.mode
@@ -93,7 +93,7 @@ function createCoach({ pool, client = null, model = null }) {
 
   async function run(userId, conversationId) {
     return withTransaction(pool, async db => {
-      // נעילה לפי שיחה: בקשה כפולה (למשל StrictMode בפיתוח) מחכה לראשונה ומקבלת את אותה תוצאה.
+      // Per-conversation lock: a duplicate request (e.g. StrictMode in dev) waits for the first and gets the same result.
       await db.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`coach:${conversationId}`]);
       const ended = await db.query('SELECT outcome_code FROM conversations WHERE id = $1 AND user_id = $2 AND ended_at IS NOT NULL', [conversationId, userId]);
       if (!ended.rows.length) return null;
@@ -102,7 +102,7 @@ function createCoach({ pool, client = null, model = null }) {
 
       const state = { badges: [], calls: [] };
       const ctx = { db, userId, conversationId, state };
-      // אחרי עצירה בגלל מצוקה לא מציגים משחק ותגים. מסך העזרה הוא מה שחשוב.
+      // After a distress stop, no game or badges. The help screen is what matters.
       if (ended.rows[0].outcome_code === 'E') {
         await db.query(`INSERT INTO agent_runs (agent, user_id, conversation_id, mode, status) VALUES ('coach', $1, $2, 'rules', 'skipped') ON CONFLICT (conversation_id) DO NOTHING`, [userId, conversationId]);
         return { skipped: true };
@@ -117,7 +117,7 @@ function createCoach({ pool, client = null, model = null }) {
           modelText = out.text;
           mode = 'ai';
         } catch {
-          // המודל נכשל: מבטלים את מה שהוא כתב ועוברים לחוקים. בלי לוג של פרטי הספק.
+          // Model failed: roll back what it wrote and fall back to rules. Provider details are not logged.
           await db.query('ROLLBACK TO SAVEPOINT coach_ai');
           Object.assign(state, { badges: [], calls: [], goal: undefined, next: undefined, completedGoal: undefined, goalsChecked: false, result: undefined, scenarios: undefined });
         }
@@ -130,7 +130,7 @@ function createCoach({ pool, client = null, model = null }) {
         `INSERT INTO agent_runs (agent, user_id, conversation_id, mode, tools_called, status, result_json)
          VALUES ('coach', $1, $2, $3, $4::jsonb, 'ok', $5::jsonb) ON CONFLICT (conversation_id) DO NOTHING RETURNING id`,
         [userId, conversationId, mode, JSON.stringify(state.calls), JSON.stringify(result)]);
-      // ריצה מקבילה כבר שמרה תוצאה: מבטלים את שלנו ומחזירים את שלה.
+      // A parallel run already saved a result: roll back ours and return theirs.
       if (!inserted.rows.length) return { rollback: true, retry: { retry: true } };
 
       const names = (state.scenarios ?? []).map(a => a.name);
@@ -138,7 +138,7 @@ function createCoach({ pool, client = null, model = null }) {
       const message = mode === 'ai' ? (safeModelText(modelText, names) ?? templateMessage(result)) : templateMessage(result);
       return publicView(result, message);
     }).catch(error => {
-      // התנגשות עם ריצה מקבילה (unique): מחזירים את התוצאה שכבר נשמרה.
+      // Conflict with a parallel run (unique): return the result that was already saved.
       if (error?.code === '23505') return { retry: true };
       throw error;
     }).then(async value => {

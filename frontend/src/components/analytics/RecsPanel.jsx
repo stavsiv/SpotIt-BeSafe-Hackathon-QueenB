@@ -9,7 +9,7 @@ const LEVEL = {
 };
 const SHOW_USERS = 5;
 
-// פינת ההמלצות: המלצות כלליות לכיתה, ומתחתן המלצות אישיות לפי קוד אנונימי.
+// Recommendations panel: class-level recommendations, then personal ones by anonymous code.
 export default function RecsPanel({ findings }) {
   const [tab, setTab] = useState('general');
   const [more, setMore] = useState(false);

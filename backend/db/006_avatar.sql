@@ -1,7 +1,7 @@
 -- 006_avatar.sql
--- אוואטר לבחירה בפרופיל: נשמר רק שם מתוך רשימה סגורה (למשל 'hoodie' או 'gaming'), לא תמונה.
--- ריק = מוצגת האות הראשונה של הכינוי.
--- חשוב: להריץ לפני שמעלים את הקוד, כי auth/users.js קורא את העמודה הזו.
+-- Profile avatar: only a name from a closed list is stored (e.g. 'hoodie' or 'gaming'), never an image.
+-- Empty = show the first letter of the nickname.
+-- Important: run before deploying the code, because auth/users.js reads this column.
 
 BEGIN;
 ALTER TABLE public.users ADD COLUMN IF NOT EXISTS avatar varchar(30);

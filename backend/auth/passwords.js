@@ -1,7 +1,7 @@
 const bcrypt = require('bcryptjs');
 
 function createPasswords({ rounds = 12 } = {}) {
-  // hash קבוע להשוואה כשהאימייל לא קיים, כדי שזמן התגובה לא יסגיר אילו אימיילים רשומים.
+  // Fixed hash to compare against when the email doesn't exist, so response time doesn't reveal registered emails.
   const dummy = bcrypt.hashSync('not-a-real-password', rounds);
   return {
     hash: plain => bcrypt.hash(plain, rounds),

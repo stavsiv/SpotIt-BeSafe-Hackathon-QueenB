@@ -3,7 +3,7 @@ import Modal from './Modal';
 import { he } from '../i18n/he';
 
 const h = he.help;
-// wa.me צריך מספר בינלאומי בלי אפס מוביל ובלי מקפים: 052-8451201 -> 972528451201
+// wa.me needs an international number with no leading zero or dashes: 052-8451201 -> 972528451201
 const waLink = n => `https://wa.me/972${n.replace(/\D/g, '').replace(/^0/, '')}`;
 
 export default function HelpDialog({ open, onClose }) {

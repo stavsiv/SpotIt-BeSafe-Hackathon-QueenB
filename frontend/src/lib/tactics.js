@@ -1,4 +1,4 @@
-// הסבר חינוכי קצר לכל טקטיקה של דמות פוגענית (agents.tactic). מוצג רק בסיכום, אחרי סיום השיחה.
+// Short educational explanation per harmful tactic (agents.tactic). Shown only in the summary, after the chat ends.
 export const TACTICS = {
   commercial_pressure: { name: 'לחץ מסחרי', text: 'ניסיון לגרום לקנות משהו מהר, בלי זמן לחשוב או להתייעץ.' },
   body_comparison: { name: 'השוואת גוף', text: 'השוואה בין גופים, שגורמת להרגיש שצריך להשתנות.' },

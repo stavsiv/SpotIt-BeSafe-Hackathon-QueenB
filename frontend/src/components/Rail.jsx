@@ -5,8 +5,8 @@ import { useAuth } from '../context/AuthContext';
 import Avatar from './Avatar';
 import { LogoMark } from './Logo';
 
-// פס הניווט, מלמעלה: לוגו, פרופיל, חדרי נושא, צליל (ומצב מפעיל למפעיל). למטה: עזרה ויציאה.
-// בטלפון הוא מוצג כשורה בראש המגירה.
+// Nav rail, top: logo, profile, topic rooms, sound (and operator mode for operators). Bottom: help and logout.
+// On phones it is a row at the top of the drawer.
 export default function Rail({ sound, onRooms, onProfile, onHelp }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();

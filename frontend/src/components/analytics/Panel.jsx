@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import { IconInfoCircle } from '@tabler/icons-react';
 
-// אייקון i עם הסבר. נפתח במעבר עכבר, בפוקוס מהמקלדת או בהקשה בנייד.
+// Info icon with an explanation. Opens on hover, keyboard focus or tap.
 export function InfoTip({ text, align = 'start' }) {
   const id = useId();
   return (
@@ -14,7 +14,7 @@ export function InfoTip({ text, align = 'start' }) {
   );
 }
 
-// כרטיס של הדשבורד: כותרת, אייקון i, כלי בקרה בצד ותוכן.
+// Dashboard card: title, info icon, side controls and content.
 export default function Panel({ icon: Icon, title, info, tools, className = '', children }) {
   return (
     <section className={`card opd-panel ${className}`}>

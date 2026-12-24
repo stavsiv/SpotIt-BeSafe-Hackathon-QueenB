@@ -16,7 +16,7 @@ const { createAnalyticsRepository } = require('./analytics/queries');
 const { createAnalyticsService } = require('./analytics/service');
 const { createAgentsRouter } = require('./agents/router');
 
-// auth = { authenticate, authRouter, operatorRouter }, נבנה ב-createAuth.
+// auth = { authenticate, authRouter, operatorRouter }, built by createAuth.
 function createApp({pool, openai, contentCatalog, auth, reviewedTactics=[]} = {}) {
   const app = express();
   app.disable('x-powered-by');
@@ -30,7 +30,7 @@ function createApp({pool, openai, contentCatalog, auth, reviewedTactics=[]} = {}
     app.use('/api/auth', auth.authRouter);
     if (auth.analyticsRouter) app.use('/api/operator/analytics', auth.analyticsRouter);
     app.use('/api/operator', auth.operatorRouter);
-    // לפני נתב הצ'אט, שתופס את כל /api כשהצ'אט לא מוגדר.
+    // Before the chat router, which catches all of /api when chat is not configured.
     if (auth.agentsRouter) app.use('/api/agents', auth.agentsRouter);
   } else {
     app.use(['/api/auth','/api/operator'],(req,res)=>res.status(503).json({error:'auth_not_configured'}));
@@ -57,7 +57,7 @@ function createAuth({pool, env = process.env, passwords = createPasswords()}) {
     authRouter: createAuthRouter({ users, tokens, passwords, authenticate, env }),
     operatorRouter: createOperatorRouter({ pool, authenticate }),
     analyticsRouter: createAnalyticsRouter({ service: createAnalyticsService(createAnalyticsRepository(pool)), authenticate }),
-    // המאמן עובד גם בלי מפתח OpenAI (מצב חוקים).
+    // The coach works without an OpenAI key too (rules mode).
     agentsRouter: createAgentsRouter({ pool, authenticate, ...coachModel(env) })
   };
 }

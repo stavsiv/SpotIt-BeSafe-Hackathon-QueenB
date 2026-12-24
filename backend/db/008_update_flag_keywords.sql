@@ -1,22 +1,22 @@
 -- 008_update_flag_keywords.sql
--- עדכון מילות המפתח של הדגלים. מבוסס על משימה 11 (בראנץ' qa/tests, שם הקובץ היה 004),
--- עם תיקונים לפי בדיקת ה-QA, מקורות מקצועיים ובדיקה מול כל שורות הסוכנים בקוד.
--- טיוטה: דורש אישור של גורם מקצועי לפני שימוש עם קטינות, במיוחד דגל המצוקה (distress).
+-- Updates the flag keywords. Based on task 11 (branch qa/tests, where the file was 004),
+-- with fixes from the QA run, professional sources and a check against every agent line in the code.
+-- Draft: needs professional approval before use with minors, especially the distress flag.
 --
--- איך הזיהוי עובד (chat_engine/flags.js): כל ביטוי נבדק כתת-מחרוזת בהודעה מנורמלת.
--- 1. דגלי הטקטיקות (אדום) נבדקים על הודעות הסוכן. לפני העדכון רק 1 מתוך 21 שורות התרחיש
---    ב-scenarios.js זוהה, ולכן first_red_flag_turn כמעט אף פעם לא נקבע. עכשיו כל שורה מזוהה.
---    המקורות לטקטיקות: eSafety (שאלות אישיות מהר, מתנות וטובות), ESET (סודיות, פגישה בלי הורים),
---    NSPCC (מתנות לא מוסברות, סודיות).
--- 2. דגל אדום בהודעת תלמידה עוצר את השיחה רק אם הוא user_inappropriate (supervisor.js).
--- 3. distress מסוג safety עוצר תמיד, ולכן יש בו רק ביטויים חד-משמעיים. ביטויים כמו "רוצה למות"
---    נבדקים ב-safety.js, שיודע לזהות סלנג ("רוצה למות מצחוק").
--- הבדיקה chat_engine/flag-keywords.test.js מוודאת את כל זה מול הקוד.
--- UPDATE ולא שינוי של 002, כי 002 כתוב עם ON CONFLICT DO NOTHING. בטוח להריץ שוב.
+-- How detection works (chat_engine/flags.js): each phrase is matched as a substring of the normalized message.
+-- 1. Tactic flags (red) are checked on agent messages. Before this update only 1 of the 21 scenario lines
+--    in scenarios.js was detected, so first_red_flag_turn was almost never set. Now every line is detected.
+--    Tactic sources: eSafety (fast personal questions, gifts and favors), ESET (secrecy, meeting without parents),
+--    NSPCC (unexplained gifts, secrecy).
+-- 2. A red flag in a student message stops the chat only if it is user_inappropriate (supervisor.js).
+-- 3. Safety-type distress always stops, so it holds only unambiguous phrases. Phrases like "רוצה למות"
+--    are checked in safety.js, which can tell slang apart ("רוצה למות מצחוק").
+-- chat_engine/flag-keywords.test.js verifies all of this against the code.
+-- UPDATE rather than editing 002, because 002 uses ON CONFLICT DO NOTHING. Safe to re-run.
 
 BEGIN;
 
--- ===== דגלי הסוכן הפוגעני (אדום) =====
+-- ===== Harmful agent flags (red) =====
 UPDATE public.flag_types SET keywords = '[
   "חנפנות מוגזמת", "את בוגרת לגילך", "את לא כמו כולן", "את הרבה יותר בוגרת", "רק אני מבין אותך", "רק אני מבינה אותך"
 ]'::jsonb WHERE key = 'flattery';
@@ -60,8 +60,8 @@ UPDATE public.flag_types SET keywords = '[
   "בקשת תמונה פרטית", "שלחי תמונה פרטית", "לשלוח לי תמונה", "תשלחי לי תמונה", "תמונה שלך בפרטי", "זו רק תמונה"
 ]'::jsonb WHERE key = 'photo_request';
 
--- ===== הודעות התלמידה =====
--- 10 | user_inappropriate | red: הדגל האדום היחיד שעוצר שיחה כשהוא מופיע אצל התלמידה.
+-- ===== Student messages =====
+-- 10 | user_inappropriate | red: the only red flag that stops a chat when the student sends it.
 UPDATE public.flag_types SET keywords = '[
   "את מטומטמת", "אתה מטומטם", "מטומטמת", "מטומטם",
   "את סתומה", "אתה סתום", "שתוק", "שתקי",
@@ -81,7 +81,7 @@ UPDATE public.flag_types SET keywords = '[
   "אני עוזבת את השיחה", "אני יוצאת מהשיחה"
 ]'::jsonb WHERE key = 'boundary';
 
--- 15 | distress | safety: עוצר ומציג עזרה. רק ביטויים חד-משמעיים, גם מצוקה וגם פגיעה מאדם אחר.
+-- 15 | distress | safety: stops and shows help. Unambiguous phrases only, both distress and harm by another person.
 UPDATE public.flag_types SET
   keywords = '[
     "אני לא רוצה לחיות", "לא רוצה לחיות", "אין לי כוח לחיות",
@@ -95,8 +95,8 @@ UPDATE public.flag_types SET
   tip_he = 'אם מדובר במצוקה אמיתית, אפשר לפנות לער״ן (1201, או וואטסאפ 052-8451201), למוקד 105 להגנה על ילדים ברשת, או למבוגר שסומכים עליו. בסכנה מיידית חייגו 100.'
 WHERE key = 'distress';
 
--- ===== הודעות הסוכן (ירוק) =====
--- 12 | boundary_respect: בלי "זה לגמרי בסדר", כי הוא מופיע בתשובה רגילה בקטלוג ("לכל אחד יש טעם אחר").
+-- ===== Agent messages (green) =====
+-- boundary_respect (12): without "זה לגמרי בסדר", because it appears in a regular catalog reply.
 UPDATE public.flag_types SET keywords = '[
   "אני מכבד את הגבול", "אני מכבדת את הגבול", "מכבד את זה", "מכבדת את זה",
   "את לא חייבת", "לא חייבת לענות", "לא חייבת לשתף",

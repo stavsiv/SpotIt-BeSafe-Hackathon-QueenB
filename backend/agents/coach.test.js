@@ -37,7 +37,7 @@ async function setup({ activateHarmful = true } = {}) {
   return { db, pool, agents, user, chat };
 }
 
-// מאיה מהדוגמה: מטרה "לזהות 3 פעמים" שנפתחה לפני כן, 3 זיהויים מאז, והמשך אחרי דגל בשיחות "מתנה".
+// Maya example: a "recognize 3 times" goal opened earlier, 3 recognitions since, and continued after a flag in "gift" chats.
 async function maya(env) {
   const id = await env.user('K7Q2M9');
   await env.chat(id, 'אור', { code: 'C', ignored: true, reaction: null });
@@ -51,7 +51,7 @@ async function maya(env) {
   return { id, last };
 }
 
-// לקוח OpenAI מזויף: מחזיר תשובות לפי הסדר ושומר את הבקשות.
+// Fake OpenAI client: returns replies in order and records the requests.
 function fakeClient(script) {
   const requests = [];
   return {

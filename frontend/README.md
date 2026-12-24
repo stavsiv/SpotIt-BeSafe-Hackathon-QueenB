@@ -13,16 +13,12 @@ npm install          # בפעם הראשונה
 npm run dev          # http://localhost:5173
 ```
 
-## מצב הדגמה
-כשהשרת מחזיר 503 לצ'אט (אין `OPENAI_API_KEY` או אין תשובות מאושרות בקטלוג), הצ'אט עובר אוטומטית למצב הדגמה (`src/api/demoChat.js`) ומוצג פס הודעה.
-במצב הזה יש רק דמויות חיוביות ותשובות נייטרליות. כשהצ'אט בשרת יוגדר, אותם מסכים יעבדו מולו בלי שינוי קוד.
-
 ## מבנה
 | תיקייה | מה יש בה |
 |---|---|
 | `src/styles/tokens.css` | ה-design system: צבעים, טיפוגרפיה, ריווח ופינות. רכיבים משתמשים רק במשתנים האלה. |
 | `src/i18n/he.js` | כל הטקסטים, בפנייה בקו נטוי (בחר/י, מחובר/ת). |
-| `src/api/` | `auth.js` (backend/auth/API.md), `chat.js` (backend/chat_engine/API.md), `demoChat.js`. |
+| `src/api/` | `auth.js` (backend/auth/API.md), `chat.js` (backend/chat_engine/API.md), `agents.js`, `analytics.js`. |
 | `src/pages/` | התחברות, הרשמה, בית (שלושה חלונות), דשבורד מפעיל. |
 | `src/components/` | פס ניווט, חלון צד, צ'אט, דיאלוגים (עזרה, כינוי). |
 

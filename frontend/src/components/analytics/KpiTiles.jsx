@@ -1,6 +1,6 @@
 import { OUTCOMES, pct, num } from '../../lib/analytics';
 
-// מדדי הליבה, פס קודי הסיום ושורת הלמידה.
+// Core KPIs, outcome-code strip and learning line (print report).
 export default function KpiTiles({ data }) {
   if (data.suppressed) {
     return <p className="alert alert-info">בטווח שנבחר יש פחות מ־5 משתמשות, ולכן המדדים המצטברים מוסתרים.</p>;

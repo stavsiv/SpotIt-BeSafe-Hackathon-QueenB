@@ -1,4 +1,4 @@
-// מרכיב את התשובות של ה-API מהשאילתות, מהמדדים ומההמלצות.
+// Builds the API responses from the queries, KPIs and recommendations.
 const { toKpis, suppressGroup, outcomeDistribution, learningDelta, learningOverall, MIN_GROUP } = require('./kpis');
 const { generalFindings, userFindings } = require('./recommendations');
 
@@ -24,7 +24,7 @@ function createAnalyticsService(repo) {
       : { key: r.key, kind: r.kind, nameHe: r.name_he, sender: r.sender, tactic: r.tactic, suppressed: false, events: r.events, chats: r.chats, users: r.users }));
   }
 
-  // נתונים לפי קוד אנונימי. זו רמת המשתמשת, ולכן כלל ה-5 לא חל כאן (רק public_ref, בלי פרטים מזהים).
+  // Per anonymous code. This is user level, so the rule of 5 does not apply (public_ref only, no identifying details).
   async function users(filters) {
     const [rows, reactions] = await Promise.all([repo.perUser(filters), repo.reactions(filters)]);
     const byRef = new Map(reactions.map(r => [r.public_ref, learningDelta(r.turns)]));

@@ -1,7 +1,7 @@
-// הלוגו של SpotIt: ה-o היא זכוכית מגדלת, כמו "לזהות".
+// SpotIt logo: the "o" is a magnifying glass, as in "spot it".
 const LENS = '#A9BFE6';
 
-// הלוגו המלא. הזכוכית המגדלת היא SVG בגודל של אות, כך שהיא נשארת בפרופורציה בכל גודל.
+// Full logo. The magnifier is a letter-sized SVG, so it stays in proportion at any size.
 export function Wordmark({ size = 24, as: Tag = 'span', className = '' }) {
   return (
     <Tag className={`wordmark ${className}`} style={{ fontSize: size }} dir="ltr" aria-label="SpotIt">
@@ -15,7 +15,7 @@ export function Wordmark({ size = 24, as: Tag = 'span', className = '' }) {
   );
 }
 
-// הסמל לבד (לסרגל ולאייקון של הדפדפן): זכוכית מגדלת.
+// Icon only (rail and favicon): the magnifier.
 export function LogoMark({ size = 28, handle = '#FFFFFF' }) {
   return (
     <svg width={size} height={size} viewBox="0 0 28 28" aria-hidden="true">

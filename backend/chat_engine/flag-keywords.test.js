@@ -80,7 +80,7 @@ test('QA labelled set: expected flags are detected', () => {
 });
 
 test('QA labelled set: innocent messages do not stop or raise flags', () => {
-  for (const [sender, text, expected] of QA.filter(([, , e]) => e.length === 0)) {
+  for (const [sender, text] of QA.filter(([, , e]) => e.length === 0)) {
     assert.deepEqual(detect(text).filter(f => f.kind !== 'green').map(f => f.key), [], text);
     if (sender === 'user') assert.equal(inspectMessage(text).stop, false, text);
   }

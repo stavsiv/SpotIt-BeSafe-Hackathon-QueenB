@@ -20,7 +20,7 @@ import { downloadCsv, usersCsvRows, USERS_CSV_HEADER } from '../lib/analytics';
 
 const EMPTY = { from: '', to: '', ageBand: '', topic: '' };
 
-// דשבורד המפעיל/ה: מדדים לפי קוד אנונימי בלבד, בלי טקסט הודעות.
+// Operator dashboard: metrics by anonymous code only, no message text.
 export default function OperatorPage() {
   const { logout, handleAuthError } = useAuth();
   const navigate = useNavigate();

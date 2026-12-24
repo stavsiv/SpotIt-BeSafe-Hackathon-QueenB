@@ -1,10 +1,10 @@
-// גישה לטבלת users. כל השאילתות עם פרמטרים.
+// Access to the users table. All queries are parameterized.
 const { publicRef } = require('./validation');
 
 const PUBLIC = 'id, public_ref, nickname, role, age_band, consent_status, avatar';
 const toPublic = u => u && ({ publicRef: u.public_ref, nickname: u.nickname, role: u.role, ageBand: u.age_band, consentStatus: u.consent_status, avatar: u.avatar ?? null });
 
-// 23505 = הפרת UNIQUE. מחזירים איזה שדה תפוס לפי שם האילוץ.
+// 23505 = UNIQUE violation. Return which field is taken, by constraint name.
 function uniqueField(error) {
   if (error?.code !== '23505') return null;
   const c = String(error.constraint || '');
@@ -24,7 +24,7 @@ function createUserRepository(pool) {
         return { user: rows[0] };
       } catch (error) {
         const field = uniqueField(error);
-        if (field === 'public_ref') continue; // התנגשות נדירה בקוד האקראי: מנסים שוב
+        if (field === 'public_ref') continue; // rare collision on the random code: try again
         if (field === 'email' || field === 'nickname') return { error: field + '_taken' };
         throw error;
       }

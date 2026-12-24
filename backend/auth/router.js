@@ -1,4 +1,4 @@
-// /api/auth: הרשמה, התחברות, יציאה, פרטי המשתמשת ושינוי כינוי.
+// /api/auth: register, login, logout, current user and nickname change.
 const express = require('express');
 const { rateLimit } = require('express-rate-limit');
 const { validateRegistration, email: cleanEmail, nickname: cleanNickname, avatar: cleanAvatar } = require('./validation');
